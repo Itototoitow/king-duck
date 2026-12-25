@@ -49,6 +49,17 @@ function wallpaperOptions() {
  ${duck('wall-king')}
  ${actionKD('apercu-decor', icon('expand', 18), 'preview-button', label('Agrandir le décor'))}</div>`;
 }
+/* Visible seulement pour le staff. Les droits sont vérifiés par le serveur, pas par ce bouton. */
+function staffRow() {
+  const e = E.K.reseau?.equipe;
+  if (!e) return '';
+  return category(
+    'King Duck Studios',
+    e.etat === 'pending'
+      ? prefRow('Invitation dans le staff', 'On te propose le rôle ' + esc(e.role) + '.', `<span class="kd-duo">${actionKD('staff-non', 'Refuser')} ${actionKD('staff-oui', 'Accepter')}</span>`)
+      : prefRow('Espace staff', esc(e.role) + (state.compteTest.double ? '' : ' · Active d’abord l’authentification à deux facteurs, juste en dessous.'), actionKD('staff-ouvrir', 'Ouvrir' + icon('next', 16)))
+  );
+}
 const switches = {
   systeme: () =>
     category(
@@ -112,6 +123,7 @@ const switches = {
     !hasMember()
       ? guestSettings()
       : accountHeader() +
+        staffRow() +
         category(
           '',
           prefRow(
@@ -665,6 +677,13 @@ document.addEventListener('click', (ev) => {
       notify(sample ? sample[1] : 'Toutes les notifications sont désactivées.');
       break;
     }
+    case 'staff-ouvrir':
+      appelKD('lien', 'https://kingduckstudios.com/studio').then((r) => { if (!r.ok) notify(r.texte); });
+      break;
+    case 'staff-oui':
+    case 'staff-non':
+      appelKD('studio.invitation', 'staff', config === 'staff-oui').then((r) => notify(r.ok ? (config === 'staff-oui' ? 'Bienvenue dans le staff !' : 'Invitation refusée.') : r.texte));
+      break;
     case 'store-jeux':
       appelKD('jeux.actualiser').then((r) => { const l = games().filter((g) => status(g) === 'maj'); notify(!r.ok ? 'Impossible de vérifier. Regarde ta connexion.' : l.length ? 'Mise à jour disponible : ' + l.map((g) => g.titre).join(', ') : 'Tes jeux sont à jour.'); });
       break;

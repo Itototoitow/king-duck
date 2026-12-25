@@ -17,7 +17,7 @@ window.EXEMPLES = (() => {
     return net(k.catalogue.jeux).map((j) => {
       const l = k.suivi[j.id] || {}, s = k.reseau?.parties?.find((p) => p.jeu === j.id), sec = Math.max(l.secondes || 0, s?.secondes || 0), der = [l.derniere, s?.derniere].filter(Boolean).sort().pop();
       const joue = !!der, mes = insignes.filter((b) => b.jeu === j.id);
-      return { prix: 0, ancienPrix: null, actus: [], photos: [], phrase: j.description, ...j, version: l.version || j.version, suivi: joue ? duree(sec) : '', derniere: joue ? quand(der) : '', travail: l.travail, erreur: l.erreur, dossier: l.dossier,
+      return { prix: 0, ancienPrix: null, photos: [], phrase: j.description, ...j, actus: [...net(k.reseau?.actus || []).filter((a) => a.jeu === j.id).map((a) => ({ type: 'Annonce', titre: a.titre, texte: a.texte, image: 'hotel', date: new Date(a.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) })), ...(j.actus || [])], version: l.version || j.version, suivi: joue ? duree(sec) : '', derniere: joue ? quand(der) : '', travail: l.travail, erreur: l.erreur, dossier: l.dossier,
         badges: mes.map((b) => ({ nom: b.nom, detail: b.detail, icone: b.icone, acquis: joue })) };
     });
   }
@@ -32,7 +32,7 @@ window.EXEMPLES = (() => {
     prixGratuit: 'Gratuit',
     bientot: { id: 'projet', titre: 'Prochain jeu King Duck Studios', description: 'Il n’est pas encore annoncé.' },
     compte: {
-      obligatoire: K.obligatoire, avatar: 4, minLongueur: 10, age: 15, fournisseurs: [['google', 'Google'], ['discord', 'Discord'], ['microsoft', 'Microsoft'], ['apple', 'Apple']],
+      obligatoire: K.obligatoire, avatar: 4, minLongueur: 10, age: 15, fournisseurs: [['discord', 'Discord'], ['google', 'Google'], ['twitch', 'Twitch'], ['microsoft', 'Microsoft'], ['github', 'GitHub'], ['apple', 'Apple']],
       avatars: ['Groom', 'Astronaute', 'Archer', 'Pilote', 'DJ', 'Scaphandrier', 'Ninja', 'Mage', 'Skateur'],
       charte: ['Respecte les autres joueurs. Pas de harcèlement, de menaces, de propos haineux ni d’usurpation d’identité.', 'Ne mets aucune information personnelle dans ton pseudo : ni nom complet, ni téléphone, ni adresse.', 'Un pseudo ou un comportement signalé peut entraîner la suspension du compte.', 'Il faut avoir au moins 15 ans pour créer un compte KING DUCK.'],
       prive: ['Pour créer ton compte, KING DUCK garde ton adresse e-mail, ton mot de passe chiffré, ton pseudo et ton avatar.', 'Il garde aussi tes amis, tes réglages de profil, tes badges, ton temps de jeu et la date de ta dernière connexion.', 'Ces données servent uniquement à faire marcher ton compte. Elles ne sont ni vendues, ni utilisées pour de la publicité. Elles sont hébergées dans l’Union européenne, à Paris, par Supabase.', 'Ton profil est privé au départ. Les autres membres peuvent seulement trouver ton pseudo et ton avatar.', 'Tu peux télécharger tes données ou supprimer ton compte à tout moment dans Paramètres → Confidentialité.'],

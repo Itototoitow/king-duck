@@ -13,7 +13,7 @@ const horsWindows = process.platform !== 'win32';
 
 class Jeux {
   constructor(prevenir) {
-    this.prevenir = prevenir; this.fiches = lire('jeux.json', {}); this.travaux = {}; this.enJeu = {}; this.erreurs = {}; this.reglages = {}; this.beta = lire('beta.json', []);
+    this.prevenir = prevenir; this.fiches = lire('jeux.json', {}); this.travaux = {}; this.enJeu = {}; this.erreurs = {}; this.reglages = {}; this.beta = lire('beta.json', []); this.acces = { tests: [], interdits: [] };
     const cache = lire('catalogue.json', null);
     this.catalogue = this.valider(cache) && cache.numero >= embarque.numero ? cache : embarque;
   }
@@ -33,7 +33,9 @@ class Jeux {
     if (!this.valider(c) || c.numero < this.catalogue.numero) return false;
     this.catalogue = c; ecrire('catalogue.json', c); this.prevenir('catalogue', c); this.diffuser(); return true;
   }
-  sorti(j) { return !!j.fichier && (!j.sortieLe || Date.now() >= Date.parse(j.sortieLe) || (j.beta || []).some((h) => this.beta.includes(h))); }
+  sorti(j) { return !!j.fichier && (!j.sortieLe || Date.now() >= Date.parse(j.sortieLe) || this.acces.tests.includes(j.id) || (j.beta || []).some((h) => this.beta.includes(h))); }
+  // Accès donnés ou retirés par le staff, reçus avec le compte.
+  droits(r) { const a = { tests: r?.tests || [], interdits: r?.interdits || [] }; if (JSON.stringify(a) !== JSON.stringify(this.acces)) { this.acces = a; this.diffuser(); } }
   // Code bêta : le catalogue public ne contient que son empreinte.
   async debloquer(code) {
     const h = crypto.createHash('sha256').update('king-duck:' + code.toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex'), trouve = () => this.catalogue.jeux.filter((j) => (j.beta || []).includes(h));
@@ -166,7 +168,7 @@ class Jeux {
     if (t.pause) { t.pause = false; await fsp.rm(path.join(path.dirname(t.cible), '.telechargements', `${id}-${this.jeu(id).fichier.sha256.slice(0, 12)}.zip.partiel`), { force: true }); delete this.travaux[id]; this.diffuser(); } else t.stop.abort();
   }
   async lancer(id) {
-    const j = this.jeu(id), f = this.fiches[id]; if (this.enJeu[id]) return; if (!f) throw new ErreurKD('non_installe', 'Installe d’abord le jeu.');
+    const j = this.jeu(id), f = this.fiches[id]; if (this.enJeu[id]) return; if (this.acces.interdits.includes(id)) throw new ErreurKD('interdit', 'Ton accès à ce jeu est suspendu par l’équipe de King Duck Studios.'); if (!f) throw new ErreurKD('non_installe', 'Installe d’abord le jeu.');
     const exe = this.exe(id); if (!fs.existsSync(exe)) { this.erreurs[id] = 'fichier_manquant'; this.diffuser(); throw new ErreurKD('fichier_manquant', 'Un fichier du jeu manque. Répare-le pour continuer.'); }
     const debut = Date.now(), e = (this.enJeu[id] = { pret: false, debut });
     this.diffuser();

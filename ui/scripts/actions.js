@@ -110,6 +110,11 @@ document.addEventListener('submit', (ev) => {
     return;
   const form = ev.target,
     values = new FormData(form);
+  if (form.id === 'test-retour') {
+    const b = form.querySelector('[type=submit]'); b.disabled = true;
+    appelKD('studio.retour', form.dataset.game, values.get('titre'), values.get('texte')).then((r) => { b.disabled = false; if (r.ok) { dialog.close(); notify('Retour envoyé, merci !'); } else form.querySelector('.kd-error').textContent = r.texte; });
+    return;
+  }
   if (form.id === 'code-beta') {
     appelKD('jeux.debloquer', values.get('code')).then((r) => { if (r.ok) { dialog.close(); notify('Code accepté. Tu peux installer le jeu, bon test !'); } else form.querySelector('.kd-error').textContent = r.texte; });
     return;
@@ -168,8 +173,20 @@ document.addEventListener('click', (ev) => {
     case 'etat-jeu':
       run(g);
       break;
+    case 'test-invitation':
+      openDialog('Test bêta', `<p>L’équipe t’invite à tester <strong>${g.titre}</strong> avant sa sortie. Tu pourras l’installer tout de suite et nous dire ce que tu en penses.</p><div class="form-actions">${btn('test-reponse', 'Refuser', 'secondary', gid(g) + ' data-val="non"')}${btn('test-reponse', 'Accepter', 'primary', gid(g) + ' data-val="oui"')}</div>`);
+      break;
+    case 'test-reponse':
+      appelKD('studio.invitation', g.id, val === 'oui').then((r) => { dialog.close(); notify(!r.ok ? r.texte : val === 'oui' ? 'C’est parti ! Tu peux installer le jeu.' : 'Invitation refusée.'); });
+      break;
+    case 'test-retour':
+      openDialog('Envoyer un retour', `<p>Dis-nous ce qui bloque, ce qui est trop dur ou ce que tu as aimé dans ${g.titre}.</p><form id="test-retour" data-game="${g.id}"><label>Titre<input type="text" name="titre" maxlength="70" required placeholder="Je reste bloqué à l’étage 2"></label><label>Détails<textarea name="texte" rows="5" maxlength="1600" required placeholder="Ce que tu faisais, ce qui s’est passé"></textarea></label><div class="kd-error" role="alert"></div>${formButtons('Envoyer')}</form>`, 'member-modal');
+      break;
     case 'code-beta':
       openDialog('Code bêta', `<p>Entre le code reçu pour tester ${g.titre} avant tout le monde.</p><form id="code-beta"><label>Code<input type="text" name="code" maxlength="40" required autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label><div class="kd-error" role="alert"></div>${formButtons('Valider')}</form>`);
+      break;
+    case 'avis-lu':
+      appelKD('studio.avisLu', Number(val)); dialog.close();
       break;
     case 'installer-ok':
       dialog.close();

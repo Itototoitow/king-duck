@@ -14,6 +14,13 @@ function actualites(g, large = false) {
     )
     .join('');
 }
+/* Tests bêta : invitation, retour de testeur ou code. */
+function testActions(g) {
+  const r = E.K.reseau;
+  if (hasMember() && r?.invitations?.some((x) => x.jeu === g.id)) return btn('test-invitation', 'Tu es invité à le tester', 'text-action', gid(g));
+  if (hasMember() && r?.tests?.includes(g.id)) return btn('test-retour', 'Envoyer un retour', 'text-action', gid(g));
+  return status(g) === 'bientot' ? btn('code-beta', 'J’ai un code bêta', 'text-action', gid(g)) : '';
+}
 function badges(g) {
   return `<div class="achievements">${g.badges.map((b) => `<div class="medal ${hasPlayed(g) && b.acquis ? 'earned' : ''}"><span>${icon(hasPlayed(g) && b.acquis ? b.icone : 'lock', 22)}</span><div><strong>${b.nom}</strong><small>${hasPlayed(g) && b.acquis ? 'Obtenu' : b.detail}</small></div></div>`).join('')}</div>`;
 }
@@ -133,7 +140,7 @@ function home() {
       <div class="kicker">${icon(hasPlayed(g) ? 'clock' : 'crown', 17)} ${hasPlayed(g) ? 'Reprendre ma partie' : 'À découvrir'}</div>
       <h1>${gameTitle(g)}</h1>
       <div class="meta">${g.genre}<b>·</b>${g.mode}<i></i>${statusLine(g)}</div>
-      <div class="actions">${play(g)}${seeGame(g, 'Fiche du jeu', 'text-action')}${status(g) === 'bientot' ? btn('code-beta', 'J’ai un code bêta', 'text-action', gid(g)) : ''}</div>
+      <div class="actions">${play(g)}${seeGame(g, 'Fiche du jeu', 'text-action')}${testActions(g)}</div>
     </div>${expandControl()}
   </section>
   <div class="home-bottom">
@@ -255,7 +262,7 @@ function game() {
  <div class="feature-inner">
  <h1>${gameTitle(g)}</h1>
  <div class="meta">${g.auteur}<b>·</b>${g.genre}<b>·</b>${g.mode}<i></i>${fromStore ? price(g) : statusLine(g)}</div>
- <div class="actions">${play(g)}${heart(g)}${more(g)}${status(g) === 'bientot' ? btn('code-beta', 'J’ai un code bêta', 'text-action', gid(g)) : ''}</div></div>
+ <div class="actions">${play(g)}${heart(g)}${more(g)}${testActions(g)}</div></div>
  <div class="stats">${hasPlayed(g) && g.suivi ? `<span>Temps de jeu<strong>${g.suivi}</strong></span><span>Dernière partie<strong>${g.derniere}</strong></span>` : ''}</div>
  </section>
  <div class="page-inner game-more">${tabs(items, tab, 'onglet')}<div class="tabcontent">${content}</div></div>`;

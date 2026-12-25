@@ -16,6 +16,8 @@ const alerte = (titre, corps, cle) => {
 };
 function evenement(t, v) {
   if (t === 'devant') return montrer();
+  if (t === 'reseau') jeux.droits(v);
+  if (t === 'suspendu' || t === 'deconnecte') jeux.droits(null);
   if (t === 'installe') alerte(v.maj ? 'Mise à jour terminée' : 'Installation terminée', v.titre + ' est prêt.', 'installation');
   if (t === 'demande') alerte('Nouvelle demande d’ami', v.pseudo + ' veut t’ajouter.', 'demandes');
   if (t === 'partie-lancee' && reglages.reduire !== false) win?.minimize();
@@ -43,6 +45,7 @@ const actions = {
   'compte.deconnexion': (p) => compte.deconnexion(!!p), 'compte.changerMdp': (a, n) => compte.changerMdp(s(a), s(n)), 'compte.pseudo': (p) => compte.pseudo(s(p, 20)), 'compte.profil': (p) => compte.profil(garde(p, 'object')), 'compte.sessions': () => compte.sessions(), 'compte.fermerSession': (id) => compte.fermerSession(uuid(id)), 'compte.supprimer': (p) => compte.supprimer(s(p, 20)), 'compte.masquer': (j, o) => compte.masquer(s(j, 40), b(o)),
   'a2f.preparer': (n) => compte.a2fPreparer(s(n, 60)), 'a2f.activer': (id, c) => compte.a2fActiver(uuid(id), s(c, 6)), 'a2f.arreter': (c) => compte.a2fArreter(s(c, 6)), 'a2f.verifier': (c) => compte.a2fVerifier(s(c, 6)), 'a2f.renouveler': (c) => compte.a2fRenouveler(s(c, 6)), 'a2f.reste': () => compte.a2fReste(),
   'amis.sync': () => compte.synchroniser().then(() => true), 'amis.voir': (id) => compte.voir(uuid(id)), 'amis.chercher': (t) => compte.chercher(s(t, 20)), 'amis.demander': (id) => compte.demander(uuid(id)), 'amis.repondre': (id, o) => compte.repondre(uuid(id), b(o)), 'amis.retirer': (id) => compte.retirer(uuid(id)), 'amis.epingler': (id, o) => compte.epingler(uuid(id), b(o)), 'amis.bloquer': (id, o) => compte.bloquer(uuid(id), b(o)), 'amis.signaler': (id, m, d) => compte.signaler(uuid(id), s(m, 60), s(d, 400)),
+  'studio.invitation': (q, o) => compte.invitation(s(q, 40), b(o)), 'studio.avisLu': (id) => compte.avisLu(garde(id, 'number')), 'studio.retour': (j, t, x) => compte.retour(s(j, 40), s(t, 70), s(x, 1600)),
   'compte.exporter': async () => { const d = (await compte.session()) ? await compte.donnees() : {}; const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), 'KING_DUCK_mes_donnees.json'), filters: [{ name: 'JSON', extensions: ['json'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, JSON.stringify({ ...d, bibliotheque: lire('bibliotheque.json', {}), parties_sur_ce_pc: lire('parties.json', {}) }, null, 2)); return true; },
   'texte.enregistrer': async (nom, t) => { const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), path.basename(s(nom, 80))) }); if (r.canceled) return false; fs.writeFileSync(r.filePath, s(t, 4000)); return true; },
   lien: (u) => { const x = new URL(s(u, 500)); if (x.protocol !== 'https:' || !(conf.liens || []).includes(x.hostname)) throw new ErreurKD('inconnu', 'Lien refusé.'); return shell.openExternal(x.href); },
@@ -60,7 +63,7 @@ const cheznous = (e) => e.senderFrame && e.senderFrame.url.startsWith(SITE);
 ipcMain.on('kd:instantane', (e) => { e.returnValue = cheznous(e) ? instantane() : null; });
 ipcMain.handle('kd:appel', async (e, m, args) => {
   if (!cheznous(e) || !Object.hasOwn(actions, m)) return { ok: false, code: 'refuse', texte: 'Action refusée.' };
-  if (/^(compte|a2f|amis)\./.test(m) && !compte.actif) return { ok: false, code: 'hors_ligne', texte: 'Les comptes ne sont pas encore ouverts.' };
+  if (/^(compte|a2f|amis|studio)\./.test(m) && !compte.actif) return { ok: false, code: 'hors_ligne', texte: 'Les comptes ne sont pas encore ouverts.' };
   try { return { ok: true, valeur: (await actions[m](...(Array.isArray(args) ? args : []))) ?? null }; }
   catch (x) { if (!(x instanceof ErreurKD) && !app.isPackaged) console.error(m, x); return { ok: false, code: x.code || 'inconnu', texte: x instanceof ErreurKD ? x.message : 'Quelque chose a coincé. Réessaie dans un instant.' }; }
 });
@@ -87,7 +90,7 @@ if (!app.requestSingleInstanceLock()) app.quit(); else {
     });
     session.defaultSession.setPermissionRequestHandler((_w, p, ok) => ok(p === 'clipboard-sanitized-write'));
     reglages = lire('reglages.json', {}); jeux = new Jeux(evenement);
-    compte = new Compte(evenement, () => Object.keys(jeux.enJeu)[0] || null); appliquer();
+    compte = new Compte(evenement, () => Object.keys(jeux.enJeu)[0] || null); jeux.droits(compte.reseau); appliquer();
     const debut = compte.demarrer().catch(() => {}); await Promise.race([debut, new Promise((ok) => setTimeout(ok, 2500))]);
     try { tray = new Tray(path.join(UI, process.platform === 'win32' ? 'identite/KING_DUCK.ico' : 'identite/png/tete-32.png')); tray.setToolTip('KING DUCK'); tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Ouvrir KING DUCK', click: montrer }, { type: 'separator' }, { label: 'Quitter', click: () => { quitte = true; app.quit(); } }])); tray.on('click', montrer); } catch { tray = null; }
     creer(process.argv.includes('--discret')); lancerDepuis(process.argv);

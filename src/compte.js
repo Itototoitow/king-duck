@@ -12,6 +12,7 @@ const TEXTES = {
   signup_disabled: 'Les inscriptions sont fermées pour le moment.', mfa_verification_failed: 'Code incorrect. Vérifie l’heure de ton téléphone et réessaie.', mfa_challenge_expired: 'Ce code a expiré. Réessaie.', user_banned: 'Ce compte est suspendu.', email_exists: 'Cette adresse a déjà un compte.',
   pseudo_pris: 'Ce pseudo est déjà pris.', pseudo_invalide: 'Choisis un pseudo de 3 à 20 caractères, avec une lettre et sans coordonnées.', pseudo_trop_tot: 'Tu peux changer de pseudo une fois par semaine.', pseudo_different: 'Le pseudo ne correspond pas.',
   trop_de_demandes: 'Doucement ! Attends un peu avant de réessayer.', membre_introuvable: 'Ce membre est introuvable.', non_connecte: 'Reconnecte-toi à ton compte.', a2f_requise: 'Entre d’abord ton code de double authentification.', badge_non_gagne: 'Tu n’as pas encore gagné ce badge.',
+  invitation_finie: 'Cette invitation n’est plus valable.', retour_vide: 'Écris un titre et une description.', proprietaire: 'Le propriétaire du studio ne peut pas supprimer son compte.', compte_suspendu: 'Ton compte est suspendu.',
   hors_ligne: 'Pas de connexion à KING DUCK. Vérifie ton réseau et réessaie.', mdp_incorrect: 'Ton mot de passe actuel est incorrect.', annule: 'Connexion annulée.', inconnu: 'Quelque chose a coincé. Réessaie dans un instant.',
 };
 class Compte {
@@ -35,6 +36,7 @@ class Compte {
     if (e instanceof ErreurKD) return e;
     const m = String(e?.message || ''), code = e?.code;
     if (e?.name === 'AuthRetryableFetchError' || e?.status === 0 || /fetch failed|timeout|aborted|ENOTFOUND|ECONN/i.test(m)) return new ErreurKD('hors_ligne', TEXTES.hors_ligne);
+    if (m === 'compte_suspendu') return new ErreurKD(m, (e.details ? 'Ton compte est suspendu jusqu’au ' + e.details + '.' : 'Ton compte est banni.') + (e.hint ? ' Motif : ' + e.hint : ''));
     if (TEXTES[code]) return new ErreurKD(code, TEXTES[code]); if (TEXTES[m]) return new ErreurKD(m, TEXTES[m]);
     if (['session_not_found', 'refresh_token_not_found', 'refresh_token_already_used', 'bad_jwt'].includes(code) || e?.name === 'AuthSessionMissingError' || code === 'PGRST301') return new ErreurKD('non_connecte', TEXTES.non_connecte);
     if (code === 'insufficient_aal') return new ErreurKD('a2f_requise', TEXTES.a2f_requise);
@@ -54,7 +56,7 @@ class Compte {
   }
   async lireFournisseurs() {
     const r = await fetch(conf.serveur.url + '/auth/v1/settings', { headers: { apikey: conf.serveur.cle }, signal: AbortSignal.timeout(8000) }); const s = await r.json();
-    this.externes = [['google', 'google'], ['discord', 'discord'], ['azure', 'microsoft'], ['apple', 'apple']].filter(([k]) => s.external?.[k]).map(([, v]) => v); this.prevenir('fournisseurs', this.externes);
+    this.externes = [['google', 'google'], ['discord', 'discord'], ['twitch', 'twitch'], ['github', 'github'], ['azure', 'microsoft'], ['apple', 'apple']].filter(([k]) => s.external?.[k]).map(([, v]) => v); this.prevenir('fournisseurs', this.externes);
   }
   async synchroniser() {
     if (!this.actif || !(await this.session())) return null;
@@ -64,7 +66,7 @@ class Compte {
       if (r.profil) { r.email = u?.email || ''; r.fournisseur = u?.app_metadata?.provider || 'email'; r.a2f = f.length > 0; r.a2fNom = f[0]?.friendly_name || ''; const avant = this.reseau; this.reseau = r; ecrire('reseau.json', r); this.nouveautes(avant, r); }
       this.passer(false); this.prevenir('reseau', this.reseau); return r;
     } catch (e) {
-      if (e.code === 'hors_ligne') this.passer(true); if (e.code === 'non_connecte') { this.oublier(); this.prevenir('deconnecte'); } throw e;
+      if (e.code === 'hors_ligne') this.passer(true); if (e.code === 'compte_suspendu') { await this.sb.auth.signOut({ scope: 'local' }).catch(() => {}); this.oublier(); this.prevenir('suspendu', e.message); } if (e.code === 'non_connecte') { this.oublier(); this.prevenir('deconnecte'); } throw e;
     }
   }
   nouveautes(a, r) { if (!a || a.profil?.id !== r.profil.id) return; const vus = new Set(a.recu.map((x) => x.id)); for (const p of r.recu) if (!vus.has(p.id)) this.prevenir('demande', { pseudo: p.pseudo }); const deja = new Set(a.badges); for (const b of r.badges) if (!deja.has(b)) this.prevenir('badge', { badge: b }); }
@@ -91,7 +93,7 @@ class Compte {
   async a2f(code) { const f = await this.facteur(); this.ok(await this.sb.auth.mfa.challengeAndVerify({ factorId: f.id, code })); return this.suite(); }
   async secours(code) { if (!(await this.rpc('utiliser_secours', { p_code: code }))) throw new ErreurKD('mfa', 'Code de secours incorrect ou déjà utilisé.'); await this.sb.auth.refreshSession(); return this.suite(); }
   async externe(id) {
-    const fournisseur = { google: 'google', discord: 'discord', microsoft: 'azure', apple: 'apple' }[id]; if (!fournisseur || !this.externes.includes(id)) throw new ErreurKD('inconnu', 'Ce service n’est pas disponible.');
+    const fournisseur = { google: 'google', discord: 'discord', twitch: 'twitch', github: 'github', microsoft: 'azure', apple: 'apple' }[id]; if (!fournisseur || !this.externes.includes(id)) throw new ErreurKD('inconnu', 'Ce service n’est pas disponible.');
     this.arreterRetour?.(); const attente = this.attendreRetour();
     try {
       const d = this.ok(await this.sb.auth.signInWithOAuth({ provider: fournisseur, options: { redirectTo: RETOUR, skipBrowserRedirect: true, ...(id === 'microsoft' ? { scopes: 'email' } : {}) } }));
@@ -145,6 +147,9 @@ class Compte {
   retirer(id) { return this.agir('retirer_ami', { p_id: id }); }
   epingler(id, oui) { return this.agir('epingler', { p_id: id, p_oui: oui }); }
   bloquer(id, oui) { return this.agir('bloquer', { p_id: id, p_oui: oui }); }
+  invitation(quoi, oui) { return this.agir('repondre_invitation', { p_quoi: quoi, p_oui: oui }); }
+  avisLu(id) { return this.agir('avis_lu', { p_id: id }); }
+  retour(jeu, titre, texte) { return this.rpc('envoyer_retour', { p_jeu: jeu, p_titre: titre, p_texte: texte }); }
   signaler(id, motif, detail) { return this.rpc('signaler', { p_id: id, p_motif: motif, p_detail: detail }); }
 }
 module.exports = { Compte };

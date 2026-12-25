@@ -305,7 +305,7 @@ body[data-page='connexion'] {
 }
 .providers {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
   gap: clamp(7px, 0.72vw, 16px);
 }
 .provider {

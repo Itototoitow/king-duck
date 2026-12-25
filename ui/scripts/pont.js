@@ -27,12 +27,19 @@ function redessiner() {
   if (page === 'connexion' || typeof render !== 'function') return; const a = document.activeElement, sel = a?.matches?.('input[type=search],input[type=text]') ? [a.id, a.selectionStart, a.selectionEnd] : null, y = scrollY;
   render(); window.scrollTo(0, y); if (sel?.[0] && !dialog.open) { const n = document.getElementById(sel[0]); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(sel[1], sel[2]); } catch {} } }
 }
+// Avertissement du staff : montré une fois, jusqu'à ce que le joueur confirme l'avoir lu.
+function montrerAvis() { const a = E.K.reseau?.avis?.[0]; if (!a || page === 'connexion' || state.invite || typeof openDialog !== 'function' || dialog.open) return; openDialog('Avertissement', `<p>L’équipe de King Duck Studios t’a envoyé un avertissement${a.jeu ? ' pour ' + esc(a.jeu) : ''}.</p><p><strong>${esc(a.motif)}</strong></p><p>Si ça recommence, ton compte peut être suspendu.</p>` + btn('avis-lu', 'J’ai compris', 'primary', 'data-val="' + Number(a.id) + '"')); }
+window.addEventListener('load', () => {
+  let t = ''; try { t = sessionStorage.getItem('kd-suspendu') || ''; sessionStorage.removeItem('kd-suspendu'); } catch {}
+  if (t && page === 'connexion') openDialog('Compte suspendu', '<p>' + esc(t) + '</p>' + btn('fermer', 'Fermer', 'secondary')); else montrerAvis();
+});
 const majJeux = () => { E.jeux = E.jeuxDepuis(E.K); state.etats = { ...E.K.etats }; };
 window.KD.sur((type, v) => {
   const K = E.K;
   if (type === 'jeux') { const avant = JSON.stringify([K.etats, Object.values(K.suivi).map((x) => [x.travail?.phase, x.travail?.pause, x.derniere, x.erreur])]); K.etats = v.etats; K.suivi = v.suivi; majJeux(); const apres = JSON.stringify([K.etats, Object.values(K.suivi).map((x) => [x.travail?.phase, x.travail?.pause, x.derniere, x.erreur])]);
     if (avant !== apres) { redessiner(); const d = $('#kd-telechargements'); if (d) d.innerHTML = telechargementsHTML(); } else progresser(); return; }
-  if (type === 'reseau') { const meme = JSON.stringify(K.reseau) === JSON.stringify(v); K.reseau = v; if (meme || page === 'connexion') return; composerReseau(state, v); majJeux(); redessiner(); return; }
+  if (type === 'reseau') { const meme = JSON.stringify(K.reseau) === JSON.stringify(v); K.reseau = v; if (meme || page === 'connexion') return; composerReseau(state, v); majJeux(); redessiner(); montrerAvis(); return; }
+  if (type === 'suspendu') { if (page !== 'connexion') { try { sessionStorage.setItem('kd-suspendu', v); } catch {} location.replace(href('connexion')); } return; }
   if (type === 'horsligne') { K.horsligne = v; state.horsligne = v; redessiner(); if (page === 'connexion') surConnexion?.(type, v); return; }
   if (type === 'catalogue') { K.catalogue = v; majJeux(); redessiner(); return; }
   if (type === 'deconnecte') { if (page !== 'connexion' && !state.invite) location.replace(href('connexion')); return; }
