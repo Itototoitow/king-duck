@@ -37,15 +37,15 @@ const majJeux = () => { E.jeux = E.jeuxDepuis(E.K); state.etats = { ...E.K.etats
 window.KD.sur((type, v) => {
   const K = E.K;
   if (type === 'jeux') { const avant = JSON.stringify([K.etats, Object.values(K.suivi).map((x) => [x.travail?.phase, x.travail?.pause, x.derniere, x.erreur])]); K.etats = v.etats; K.suivi = v.suivi; majJeux(); const apres = JSON.stringify([K.etats, Object.values(K.suivi).map((x) => [x.travail?.phase, x.travail?.pause, x.derniere, x.erreur])]);
-    if (avant !== apres) { redessiner(); const d = $('#kd-telechargements'); if (d) d.innerHTML = telechargementsHTML(); } else progresser(); return; }
-  if (type === 'reseau') { const meme = JSON.stringify(K.reseau) === JSON.stringify(v); K.reseau = v; if (meme || page === 'connexion') return; composerReseau(state, v); majJeux(); redessiner(); montrerAvis(); return; }
+    if (avant !== apres) { redessiner(); const d = $('#kd-telechargements'); if (d) d.innerHTML = telechargementsHTML(); } else progresser(); window.proposer?.(); return; }
+  if (type === 'reseau') { const meme = JSON.stringify(K.reseau) === JSON.stringify(v); K.reseau = v; if (meme || page === 'connexion') return; composerReseau(state, v); majJeux(); redessiner(); montrerAvis(); window.proposer?.(); return; }
   if (type === 'suspendu') { if (page !== 'connexion') { try { sessionStorage.setItem('kd-suspendu', v); } catch {} location.replace(href('connexion')); } return; }
   if (type === 'horsligne') { K.horsligne = v; state.horsligne = v; redessiner(); if (page === 'connexion') surConnexion?.(type, v); return; }
   if (type === 'catalogue') { K.catalogue = v; majJeux(); redessiner(); return; }
   if (type === 'deconnecte') { if (page !== 'connexion' && !state.invite) location.replace(href('connexion')); return; }
   if (type === 'fournisseurs') { K.fournisseurs = v; if (page === 'connexion') surConnexion?.(type, v); return; }
   if (type === 'erreur') { openDialog(v.titre, (page === 'connexion' ? '' : duck('error-duck', true)) + '<p>' + esc(v.texte) + '</p>' + btn('fermer', 'Fermer', 'secondary')); return; }
-  if (type === 'installe') { if (page === 'accueil') $('.royal')?.classList.add('success'); if (shouldNotify('installation')) notify(v.titre + (v.maj ? ' est à jour.' : ' est installé. Tu peux jouer.')); return; }
+  if (type === 'installe') { const suivi = $('#kd-telechargements'); if (!v.maj && suivi && dialog.open && page !== 'connexion') { openDialog(v.titre + ' est prêt !', duck('error-duck', true) + '<p>L’installation est terminée. On y va ?</p><div class="form-actions">' + btn('fermer', 'Plus tard', 'secondary') + btn('etat-jeu', 'Jouer', 'primary wide', gid(E.jeux.find((j) => j.id === v.id))) + '</div>'); return; } if (page === 'accueil') $('.royal')?.classList.add('success'); if (shouldNotify('installation')) notify(v.titre + (v.maj ? ' est à jour.' : ' est installé. Tu peux jouer.')); return; }
   if (type === 'partie-finie') { if (v.premiere && prefs.badge && page !== 'connexion' && v.id === 'minuit') openDialog('Badge gagné', duck('error-duck', true) + '<h3>Premier séjour</h3><p>Tu as lancé Hôtel Minuit. Le roi approuve.</p>' + btn('fermer', 'Continuer', 'primary')); else notify('Partie terminée · ' + E.duree(v.secondes)); return; }
   if (type === 'demande') { if (shouldNotify('demandes')) notify(v.pseudo + ' t’a envoyé une demande d’ami.'); return; }
   if (type === 'maj') { K.maj = v; notify('Une mise à jour de KING DUCK est prête.'); }

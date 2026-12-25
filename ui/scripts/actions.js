@@ -61,6 +61,31 @@ function installerApp(g) {
   try { localStorage.setItem('kd:app-vue', '1'); } catch {}
   openDialog(pc && launcherPret ? 'Installer KING DUCK sur ton PC ?' : 'KING DUCK sur PC', duck('error-duck', true) + `<p>${!launcherPret ? 'Le launcher arrive bientôt. En attendant, tu peux déjà tout faire ici : ton profil, tes amis et tes réglages.' : pc ? intro + 'Il est gratuit, et tu gardes le même compte, les mêmes amis et le même profil.' : 'Les jeux s’installent sur un PC Windows. Ouvre <strong>kingduckstudios.com</strong> sur ton PC pour télécharger le launcher.'}</p><div class="form-actions">${pc && launcherPret ? btn('fermer', 'Plus tard', 'secondary') + btn('app-telecharger', icon('download') + ' Installer', 'primary wide') : btn('fermer', 'D’accord', 'primary')}</div>`);
 }
+/* Propositions automatiques, une seule fois chacune : l'invitation au test, puis l'installation du jeu. */
+const dejaVu = (cle) => { try { return localStorage.getItem('kd:vu:' + cle) === '1'; } catch { return true; } };
+const noterVu = (cle) => { try { localStorage.setItem('kd:vu:' + cle, '1'); } catch {} };
+let derniereProposition = 0;
+async function proposerJeu(g, essais = 20) {
+  if (!g || Date.now() - derniereProposition < 4000) return;
+  derniereProposition = Date.now();
+  for (; essais > 0 && status(g) === 'bientot'; essais--) await new Promise((ok) => setTimeout(ok, 150));
+  if (status(g) !== 'installer' || dialog.open) return;
+  noterVu('jeu:' + g.id); run(g);
+}
+function proposer(fin = false) {
+  if (page !== 'accueil' || dialog.open || E.K.reseau?.avis?.length) return;
+  for (const i of hasMember() ? E.K.reseau?.invitations || [] : []) {
+    const g = E.jeux.find((j) => j.id === i.jeu);
+    if (g && !dejaVu('invitation:' + g.id)) { noterVu('invitation:' + g.id); return ouvrirInvitation(g); }
+  }
+  if (E.K.web && !(E.K.pc && E.K.launcherPret)) return;
+  const g = E.jeux.find((j) => status(j) === 'installer' && !dejaVu('jeu:' + j.id));
+  if (g) return void proposerJeu(g);
+  if (fin && E.K.web && hasMember()) { let vu = '1'; try { vu = localStorage.getItem('kd:app-vue'); } catch {} if (!vu) installerApp(); }
+}
+function ouvrirInvitation(g) {
+  openDialog('Tu es invité !', `<p>L’équipe t’invite à tester <strong>${g.titre}</strong> avant sa sortie. Tu veux y jouer ?</p>${g.avertissement ? '<p class="warning">' + icon('warning') + ' ' + g.avertissement + '</p>' : ''}<div class="form-actions">${btn('test-reponse', 'Non merci', 'secondary', gid(g) + ' data-val="non"')}${btn('test-reponse', 'Oui, je teste', 'primary', gid(g) + ' data-val="oui"')}</div>`);
+}
 async function run(g) {
   const st = offline() && status(g) === 'maj' ? 'jouer' : status(g);
   if (dialog.open) dialog.close();
@@ -69,11 +94,11 @@ async function run(g) {
   if (st === 'installer' || st === 'maj') {
     const maj = st === 'maj', d = await appelKD('jeux.stockage');
     openDialog(
-      maj ? 'Mettre à jour ' + g.titre : 'Installer ' + g.titre,
-      `<p>${maj ? 'Tes sauvegardes sont conservées.' : esc(g.description)}</p>
-   <dl class="kd-infos"><div><dt>Téléchargement</dt><dd>${go(g.fichier.taille)}</dd></div>${d.ok ? `<div><dt>Dossier</dt><dd>${esc(g.dossier || d.valeur.dossier)}</dd></div><div><dt>Place libre</dt><dd>${go(d.valeur.libre)}</dd></div>` : ''}</dl>
+      maj ? 'Mettre à jour ' + g.titre + ' ?' : 'Installer ' + g.titre + ' ?',
+      `<p>${maj ? 'Tes sauvegardes sont conservées.' : 'Tout se fait tout seul. Tu pourras jouer dès que c’est fini.'}</p>
+   <dl class="kd-infos"><div><dt>Téléchargement</dt><dd>${go(g.fichier.taille)}</dd></div>${d.ok ? `<div><dt>Dossier</dt><dd>${esc(g.dossier || d.valeur.dossier)} ${maj ? '' : btn('changer-dossier', 'Changer', 'link', gid(g))}</dd></div><div><dt>Place libre</dt><dd>${go(d.valeur.libre)}</dd></div>` : ''}</dl>
    ${g.avertissement && !maj ? '<p class="warning">' + icon('warning') + ' ' + g.avertissement + '</p>' : ''}
-   <div class="form-actions">${maj ? '' : btn('changer-dossier', 'Changer de dossier', 'link', gid(g))}${btn('installer-ok', icon('download') + (maj ? ' Mettre à jour' : ' Installer'), 'primary wide', gid(g))}</div>`
+   <div class="form-actions">${btn('fermer', 'Plus tard', 'secondary')}${btn('installer-ok', icon('download') + (maj ? ' Mettre à jour' : ' Oui, installer'), 'primary wide', gid(g))}</div>`
     );
   } else if (st === 'jouer') {
     state.recents = [g.id, ...state.recents.filter((k) => k !== g.id)]; state.dernier = g.id; save();
@@ -123,7 +148,7 @@ document.addEventListener('submit', (ev) => {
     return;
   }
   if (form.id === 'code-beta') {
-    appelKD('jeux.debloquer', values.get('code')).then((r) => { if (r.ok) { dialog.close(); notify('Code accepté. Tu peux installer le jeu, bon test !'); } else form.querySelector('.kd-error').textContent = r.texte; });
+    appelKD('jeux.debloquer', values.get('code')).then((r) => { if (r.ok) { dialog.close(); notify('Code accepté, bon test !'); proposerJeu(E.jeux.find((j) => r.valeur?.includes?.(j.titre))); } else form.querySelector('.kd-error').textContent = r.texte; });
     return;
   }
   if (form.id === 'filtrer') {
@@ -188,10 +213,10 @@ document.addEventListener('click', (ev) => {
       run(g);
       break;
     case 'test-invitation':
-      openDialog('Test bêta', `<p>L’équipe t’invite à tester <strong>${g.titre}</strong> avant sa sortie. Tu pourras l’installer tout de suite et nous dire ce que tu en penses.</p><div class="form-actions">${btn('test-reponse', 'Refuser', 'secondary', gid(g) + ' data-val="non"')}${btn('test-reponse', 'Accepter', 'primary', gid(g) + ' data-val="oui"')}</div>`);
+      ouvrirInvitation(g);
       break;
     case 'test-reponse':
-      appelKD('studio.invitation', g.id, val === 'oui').then((r) => { dialog.close(); notify(!r.ok ? r.texte : val === 'oui' ? 'C’est parti ! Tu peux installer le jeu.' : 'Invitation refusée.'); });
+      appelKD('studio.invitation', g.id, val === 'oui').then((r) => { dialog.close(); notify(!r.ok ? r.texte : val === 'oui' ? 'Bienvenue dans le test !' : 'Invitation refusée.'); if (r.ok && val === 'oui') proposerJeu(g); });
       break;
     case 'test-retour':
       openDialog('Envoyer un retour', `<p>Dis-nous ce qui bloque, ce qui est trop dur ou ce que tu as aimé dans ${g.titre}.</p><form id="test-retour" data-game="${g.id}"><label>Titre<input type="text" name="titre" maxlength="70" required placeholder="Je reste bloqué à l’étage 2"></label><label>Détails<textarea name="texte" rows="5" maxlength="1600" required placeholder="Ce que tu faisais, ce qui s’est passé"></textarea></label><div class="kd-error" role="alert"></div>${formButtons('Envoyer')}</form>`, 'member-modal');
@@ -388,5 +413,5 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 render();
-// Première visite sur le web : on propose le launcher une seule fois, sur PC seulement.
-if (E.K.web && page === 'accueil' && E.K.pc && E.K.launcherPret && hasMember()) window.addEventListener('load', () => { let vu = '1'; try { vu = localStorage.getItem('kd:app-vue'); } catch {} if (!vu && !dialog.open) installerApp(); });
+// À l'arrivée sur l'accueil : invitation, puis installation, sans rien avoir à chercher.
+window.addEventListener('load', () => { setTimeout(proposer, 400); setTimeout(proposer, 3500, true); });
