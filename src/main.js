@@ -17,6 +17,7 @@ const alerte = (titre, corps, cle) => {
 function evenement(t, v) {
   if (t === 'devant') return montrer();
   if (t === 'reseau') jeux.droits(v);
+  if (t === 'jeux' && win && !win.isDestroyed()) { const x = Object.values(v.suivi).find((y) => y.travail)?.travail; win.setProgressBar(x?.total ? Math.min(1, x.fait / x.total) : -1, { mode: x?.pause ? 'paused' : 'normal' }); }
   if (t === 'suspendu' || t === 'deconnecte') jeux.droits(null);
   if (t === 'installe') alerte(v.maj ? 'Mise à jour terminée' : 'Installation terminée', v.titre + ' est prêt.', 'installation');
   if (t === 'demande') alerte('Nouvelle demande d’ami', v.pseudo + ' veut t’ajouter.', 'demandes');

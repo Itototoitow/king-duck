@@ -248,6 +248,8 @@ document.addEventListener('click', (ev) => {
     case 'changer-dossier':
       appelKD('jeux.choisirDossier').then(() => run(g));
       break;
+    case 'barre-jouer': barrePrete = null; barreTelechargement(); run(g); break;
+    case 'barre-fermer': barrePrete = null; barreTelechargement(); break;
     case 'dl-pause': appelKD('jeu.pause', g.id); break;
     case 'dl-reprendre': appelKD('jeu.reprendre', g.id); break;
     case 'dl-annuler': appelKD('jeu.annuler', g.id); break;
