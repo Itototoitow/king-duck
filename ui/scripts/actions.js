@@ -55,6 +55,14 @@ async function lancerAction(methode, g) {
   return r.ok;
 }
 function voirTelechargements() { openDialog('Téléchargements', '<div id="kd-telechargements">' + telechargementsHTML() + '</div>'); }
+/* Les alertes du navigateur et de Windows, expliquées avec les mêmes boutons qu'à l'écran. */
+function aideInstallation() {
+  const touche = (t) => `<kbd>${t}</kbd>`, edge = /Edg\//.test(navigator.userAgent), fichier = '<strong>KING_DUCK_Installation</strong>';
+  const ligne = (t) => `<li><span>${t}</span></li>`;
+  return `<ol class="kd-aide">${edge
+    ? ligne(`En haut à droite, passe la souris sur ${fichier} et clique sur ${touche('…')}`) + ligne(`Clique sur ${touche('Conserver')}`) + ligne(`Clique sur ${touche('Afficher plus')} puis ${touche('Conserver quand même')}`) + ligne(`Clique sur ${touche('Ouvrir un fichier')}`)
+    : ligne(`En haut à droite, clique sur ${fichier}. S’il est bloqué, choisis ${touche('Conserver')}`)}${ligne(`Windows affiche un écran bleu ? Clique sur ${touche('Informations complémentaires')} puis ${touche('Exécuter quand même')}`)}</ol><p>Ces alertes sont normales : l’app est toute neuve. Tu ne le fais qu’une fois, ensuite KING DUCK s’ouvre tout seul.</p>`;
+}
 /* Version web : les jeux se téléchargent et se lancent depuis le launcher. */
 function installerApp(g) {
   const { pc, launcherPret } = E.K, intro = g ? `Pour installer ${g.titre} et y jouer, il te faut le launcher KING DUCK. ` : 'Le launcher se met sur ton bureau. ';
@@ -64,19 +72,21 @@ function installerApp(g) {
 /* Propositions automatiques, une seule fois chacune : l'invitation au test, puis l'installation du jeu. */
 const dejaVu = (cle) => { try { return localStorage.getItem('kd:vu:' + cle) === '1'; } catch { return true; } };
 const noterVu = (cle) => { try { localStorage.setItem('kd:vu:' + cle, '1'); } catch {} };
+// Retenu seulement quand le joueur répond ou ferme : s'il change de page avant, on lui redemandera.
+const noterFermeture = (cle) => { if (dialog.open) dialog.addEventListener('close', () => noterVu(cle), { once: true }); };
 let derniereProposition = 0;
 async function proposerJeu(g, essais = 20) {
   if (!g || Date.now() - derniereProposition < 4000) return;
   derniereProposition = Date.now();
   for (; essais > 0 && status(g) === 'bientot'; essais--) await new Promise((ok) => setTimeout(ok, 150));
   if (status(g) !== 'installer' || dialog.open) return;
-  noterVu('jeu:' + g.id); run(g);
+  await run(g); noterFermeture('jeu:' + g.id);
 }
 function proposer(fin = false) {
   if (document.documentElement.classList.contains('kd-app-ouverte') || page !== 'accueil' || dialog.open || E.K.reseau?.avis?.length) return;
   for (const i of hasMember() ? E.K.reseau?.invitations || [] : []) {
     const g = E.jeux.find((j) => j.id === i.jeu);
-    if (g && !dejaVu('invitation:' + g.id)) { noterVu('invitation:' + g.id); return ouvrirInvitation(g); }
+    if (g && !dejaVu('invitation:' + g.id)) { ouvrirInvitation(g); return noterFermeture('invitation:' + g.id); }
   }
   if (E.K.web && !(E.K.pc && E.K.launcherPret)) return;
   const g = E.jeux.find((j) => status(j) === 'installer' && !dejaVu('jeu:' + j.id));
@@ -210,7 +220,8 @@ document.addEventListener('click', (ev) => {
       break;
     case 'app-telecharger':
       appelKD('launcher.telecharger');
-      openDialog('Plus qu’un clic !', `<p>Le téléchargement a démarré. Pour finir, ouvre le fichier <strong>KING_DUCK_Installation</strong> en haut à droite de ton navigateur. KING DUCK s’installe et s’ouvre ensuite tout seul.</p><ol class="kd-etapes">${/Edg\//.test(navigator.userAgent) ? '<li><strong>Edge dit « pas fréquemment téléchargé » ?</strong> Passe la souris sur le fichier, clique sur <strong>…</strong>, puis <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.</li>' : ''}<li><strong>Windows affiche un écran bleu ?</strong> Clique sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.</li></ol><p>C’est normal : le launcher est tout neuf et pas encore signé.</p>` + btn('fermer', 'Compris', 'primary'));
+      openDialog('Ouvre le fichier', aideInstallation() + btn('fermer', 'Compris', 'primary'));
+      setTimeout(() => window.KDApp?.fleche(), 900);
       break;
     case 'etat-jeu':
       run(g);

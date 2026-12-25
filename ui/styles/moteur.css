@@ -8,3 +8,8 @@
 .app-pc:hover { background: #ff62ad; }
 .kd-etapes { padding-left: 1.2em; display: grid; gap: 10px; text-align: left; }
 @media (max-width: 1320px) { .app-pc span { display: none; } .app-pc { padding: 9px; } }
+
+.kd-aide { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: etape; display: grid; gap: 12px; text-align: left; }
+.kd-aide li { counter-increment: etape; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; line-height: 1.75; }
+.kd-aide li::before { content: counter(etape); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ff3d97; color: #1a0511; font-weight: 800; }
+.kd-aide kbd, .kd-aide-page kbd { margin: 0; border: 0; font: inherit; font-size: .92em; font-weight: 700; white-space: nowrap; padding: 3px 9px; border-radius: 6px; background: #f4f3f6; color: #17171c; }
