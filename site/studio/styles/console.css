@@ -1171,3 +1171,16 @@ body.porte .empty span {
 body.porte .empty .primary {
   margin-top: 18px;
 }
+
+/* Petits écrans : tout le menu reste accessible. */
+#rail {
+  overflow-y: auto;
+}
+@media (max-height: 940px) {
+  #rail nav a,
+  #rail .bottom a {
+    min-height: 0;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}
