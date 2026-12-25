@@ -210,7 +210,7 @@ document.addEventListener('click', (ev) => {
       break;
     case 'app-telecharger':
       appelKD('launcher.telecharger');
-      openDialog('Le téléchargement démarre', '<ol class="kd-etapes"><li>Ouvre <strong>KING_DUCK_Installation.exe</strong> dans tes téléchargements.</li><li>Windows affichera sans doute « éditeur inconnu », car le launcher n’est pas encore signé. Clique sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.</li><li>Connecte-toi avec le même compte.</li></ol>' + btn('fermer', 'Compris', 'primary'));
+      openDialog('Plus qu’un clic !', `<p>Le téléchargement a démarré. Pour finir, ouvre le fichier <strong>KING_DUCK_Installation</strong> en haut à droite de ton navigateur. KING DUCK s’installe et s’ouvre ensuite tout seul.</p><ol class="kd-etapes">${/Edg\//.test(navigator.userAgent) ? '<li><strong>Edge dit « pas fréquemment téléchargé » ?</strong> Passe la souris sur le fichier, clique sur <strong>…</strong>, puis <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.</li>' : ''}<li><strong>Windows affiche un écran bleu ?</strong> Clique sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.</li></ol><p>C’est normal : le launcher est tout neuf et pas encore signé.</p>` + btn('fermer', 'Compris', 'primary'));
       break;
     case 'etat-jeu':
       run(g);
