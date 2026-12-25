@@ -12,6 +12,27 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx electron-builder --win nsis --x64 --publish never
+      - name: Essai sur un vrai Windows
+        shell: pwsh
+        run: |
+          Start-Process dist/KING_DUCK_Installation.exe -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'KING DUCK.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'Launcher non installé' }
+          Start-Process $exe.FullName; Start-Sleep 20
+          $p = Get-Process 'KING DUCK' -ErrorAction SilentlyContinue
+          if (-not $p) { throw 'Le launcher ne démarre pas' }
+          $fen = $p | Where-Object MainWindowTitle; Write-Output "Fenêtre : $($fen.MainWindowTitle)"
+          $cle = (Get-ItemProperty 'HKCU:/Software/Classes/kingduck/shell/open/command').'(default)'
+          Write-Output "Adresse kingduck:// -> $cle"; if (-not $cle) { throw 'Adresse kingduck:// absente' }
+          Stop-Process -Name 'KING DUCK' -Force; Start-Sleep 3
+          Start-Process 'kingduck://ouvrir'; Start-Sleep 15
+          if (-not (Get-Process 'KING DUCK' -ErrorAction SilentlyContinue | Where-Object MainWindowTitle)) { throw 'kingduck:// n''ouvre pas la fenêtre' }
+          Write-Output 'kingduck:// ouvre bien KING DUCK'
+          Stop-Process -Name 'KING DUCK' -Force; Start-Sleep 3
+          $un = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process $un.FullName -ArgumentList '/S' -Wait; Start-Sleep 8
+          if (Test-Path 'HKCU:/Software/Classes/kingduck') { throw 'Adresse kingduck:// restée après désinstallation' }
+          Write-Output 'Désinstallation propre'
       - uses: actions/upload-artifact@v4
         with:
           name: KING_DUCK_Installation

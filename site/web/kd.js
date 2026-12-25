@@ -40,7 +40,7 @@
       if (!beta.includes(h)) { beta.push(h); ecrire('beta.json', beta); } emettre('jeux', jeux()); if (!l.some((j) => j.fichier)) throw new ErreurKD('beta_attente', 'Ton code est bon ! Le jeu n’est pas encore en ligne, le bouton apparaîtra tout seul.'); return l.map((j) => j.titre);
     },
     'jeux.actualiser': () => true, 'jeux.stockage': () => ({ dossier: '', libre: 0, total: 0 }), 'maj.verifier': () => ({ etat: 'ajour', version: 'web' }),
-    'launcher.telecharger': () => { location.href = INSTALLATEUR; },
+    'launcher.telecharger': () => { boite.set('kd:app-telechargee', '1'); location.href = INSTALLATEUR; },
     'compte.connexion': (e, m) => compte.connexion(e, m), 'compte.inscription': (e, m, p) => compte.inscription(e, m, p), 'compte.pseudoLibre': (p) => compte.pseudoLibre(p), 'compte.verifier': (e, c, t) => compte.verifier(e, c, t), 'compte.renvoyer': (e, t) => compte.renvoyer(e, t), 'compte.oubli': (e) => compte.oubli(e), 'compte.nouveauMdp': (m) => compte.nouveauMdp(m),
     'compte.creerProfil': (p, a) => compte.creerProfil(p, a), 'compte.a2f': (c) => compte.a2f(c), 'compte.secours': (c) => compte.secours(c), 'compte.externe': (id) => compte.externe(id), 'compte.annulerExterne': () => {}, 'compte.deconnexion': (p) => compte.deconnexion(!!p), 'compte.changerMdp': (a, n) => compte.changerMdp(a, n), 'compte.pseudo': (p) => compte.pseudo(p), 'compte.profil': (p) => compte.profil(p),
     'compte.sessions': () => compte.sessions(), 'compte.fermerSession': (id) => compte.fermerSession(id), 'compte.supprimer': (p) => compte.supprimer(p), 'compte.masquer': (j, o) => compte.masquer(j, o),
@@ -56,6 +56,8 @@
     async appeler(m, ...a) { try { return { ok: true, valeur: (await (Object.hasOwn(actions, m) ? actions[m](...a) : dansLauncher())) ?? null }; } catch (e) { const x = e instanceof ErreurKD ? e : compte.erreur(e); return { ok: false, code: x.code, texte: x.message }; } },
     sur(cb) { ecoute = cb; for (const [t, v] of attente.splice(0)) cb(t, v); },
   };
+  // ----- pont vers l'app installée sur le PC -----
+  const pont = document.createElement('script'); pont.src = '/launcher/web/app.js'; document.head.append(pont);
   // ----- arrivée : une session déjà ouverte entre directement -----
   if (entree && compte.reseau?.profil) location.replace(SITE + 'accueil.html' + location.hash);
   window.addEventListener('load', async () => {

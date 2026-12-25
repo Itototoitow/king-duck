@@ -74,10 +74,12 @@ function creer(discret) {
   win.once('ready-to-show', () => { if (!discret) win.show(); }); win.on('close', (e) => { if (!quitte && reglages.reduire !== false && tray) { e.preventDefault(); win.hide(); } });
   win.loadURL(SITE + (compte.reseau?.profil ? 'accueil.html' : 'index.html'));
 }
-const lancerDepuis = (argv) => { const a = argv.find((x) => x.startsWith('--jouer=')); if (a) { const id = a.slice(8); jeux.lancer(id).catch((e) => { montrer(); envoyer('erreur', { id, titre: 'KING DUCK', texte: e.message }); }); return true; } return false; };
+// Le site ouvre l'app avec kingduck://ouvrir : on montre la fenêtre, et on ignore tout le reste de l'adresse.
+const lancerDepuis = (argv) => { if (argv.some((x) => /^kingduck:/i.test(x))) return false; const a = argv.find((x) => x.startsWith('--jouer=')); if (a) { const id = a.slice(8); jeux.lancer(id).catch((e) => { montrer(); envoyer('erreur', { id, titre: 'KING DUCK', texte: e.message }); }); return true; } return false; };
 if (!app.requestSingleInstanceLock()) app.quit(); else {
   app.on('second-instance', (_e, argv) => { if (!lancerDepuis(argv)) montrer(); });
   app.setAppUserModelId('com.kingduck.launcher');
+  if (process.platform === 'win32' && app.isPackaged) app.setAsDefaultProtocolClient('kingduck', process.execPath, ['--']);
   app.whenReady().then(async () => {
     protocol.handle('kd', async (q) => {
       const u = new URL(q.url), f = path.normalize(path.join(UI, decodeURIComponent(u.pathname))); if (u.hostname !== 'app' || !f.startsWith(UI + path.sep)) return new Response('', { status: 404 });

@@ -59,7 +59,7 @@ function voirTelechargements() { openDialog('Téléchargements', '<div id="kd-te
 function installerApp(g) {
   const { pc, launcherPret } = E.K, intro = g ? `Pour installer ${g.titre} et y jouer, il te faut le launcher KING DUCK. ` : 'Le launcher se met sur ton bureau. ';
   try { localStorage.setItem('kd:app-vue', '1'); } catch {}
-  openDialog(pc && launcherPret ? 'Installer KING DUCK sur ton PC ?' : 'KING DUCK sur PC', duck('error-duck', true) + `<p>${!launcherPret ? 'Le launcher arrive bientôt. En attendant, tu peux déjà tout faire ici : ton profil, tes amis et tes réglages.' : pc ? intro + 'Il est gratuit, et tu gardes le même compte, les mêmes amis et le même profil.' : 'Les jeux s’installent sur un PC Windows. Ouvre <strong>kingduckstudios.com</strong> sur ton PC pour télécharger le launcher.'}</p><div class="form-actions">${pc && launcherPret ? btn('fermer', 'Plus tard', 'secondary') + btn('app-telecharger', icon('download') + ' Installer', 'primary wide') : btn('fermer', 'D’accord', 'primary')}</div>`);
+  openDialog(pc && launcherPret ? 'Installer KING DUCK sur ton PC ?' : 'KING DUCK sur PC', duck('error-duck', true) + `<p>${!launcherPret ? 'Le launcher arrive bientôt. En attendant, tu peux déjà tout faire ici : ton profil, tes amis et tes réglages.' : pc ? intro + 'Il est gratuit, et tu gardes le même compte, les mêmes amis et le même profil.' : 'Les jeux s’installent sur un PC Windows. Ouvre <strong>kingduckstudios.com</strong> sur ton PC pour télécharger le launcher.'}</p><div class="form-actions">${pc && launcherPret ? btn('app-ouvrir', 'Je l’ai déjà', 'link') + btn('fermer', 'Plus tard', 'secondary') + btn('app-telecharger', icon('download') + ' Installer', 'primary wide') : btn('fermer', 'D’accord', 'primary')}</div>`);
 }
 /* Propositions automatiques, une seule fois chacune : l'invitation au test, puis l'installation du jeu. */
 const dejaVu = (cle) => { try { return localStorage.getItem('kd:vu:' + cle) === '1'; } catch { return true; } };
@@ -73,7 +73,7 @@ async function proposerJeu(g, essais = 20) {
   noterVu('jeu:' + g.id); run(g);
 }
 function proposer(fin = false) {
-  if (page !== 'accueil' || dialog.open || E.K.reseau?.avis?.length) return;
+  if (document.documentElement.classList.contains('kd-app-ouverte') || page !== 'accueil' || dialog.open || E.K.reseau?.avis?.length) return;
   for (const i of hasMember() ? E.K.reseau?.invitations || [] : []) {
     const g = E.jeux.find((j) => j.id === i.jeu);
     if (g && !dejaVu('invitation:' + g.id)) { noterVu('invitation:' + g.id); return ouvrirInvitation(g); }
@@ -204,6 +204,9 @@ document.addEventListener('click', (ev) => {
       break;
     case 'app-pc':
       installerApp();
+      break;
+    case 'app-ouvrir':
+      dialog.close(); window.KDApp?.ouvrir();
       break;
     case 'app-telecharger':
       appelKD('launcher.telecharger');

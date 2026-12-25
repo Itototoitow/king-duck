@@ -1,0 +1,13 @@
+.kd-pont { position: fixed; z-index: 60; inset: auto 20px 20px auto; max-width: min(400px, calc(100vw - 40px)); box-sizing: border-box; padding: 20px; border: 1px solid #34353d; border-radius: 14px; background: #1b1c23; color: #f6f3f7; box-shadow: 0 18px 50px #0009; font-size: 16px; line-height: 1.45; }
+.kd-pont.plein { inset: 0; max-width: none; border: 0; border-radius: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; background: #0f1016; }
+.kd-pont strong { display: block; font-size: 19px; line-height: 1.25; }
+.kd-pont.plein strong { font-size: 30px; }
+.kd-pont p { margin: 8px 0 16px; color: #c4c1cb; max-width: 46ch; }
+.kd-pont div { display: flex; flex-wrap: wrap; gap: 10px; }
+.kd-pont.plein div { justify-content: center; }
+.kd-pont button { font: inherit; font-weight: 700; color: #f6f3f7; background: #2a2b34; border: 1px solid #41424d; border-radius: 9px; padding: 10px 16px; cursor: pointer; }
+.kd-pont button:hover { background: #353641; }
+.kd-pont button.oui { background: #ff3d97; border-color: #ff3d97; color: #1a0511; }
+.kd-pont button.oui:hover { background: #ff62ad; }
+.kd-pont button.lien { background: none; border: 0; padding: 10px 4px; font-weight: 500; text-decoration: underline; color: #c4c1cb; }
+.kd-pont button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

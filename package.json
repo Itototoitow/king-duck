@@ -6,7 +6,7 @@
   "build": {
     "appId": "com.kingduck.launcher", "productName": "KING DUCK", "copyright": "© 2026 King Duck Studios", "electronLanguages": ["fr", "en-US"], "files": ["src/**", "ui/**", "config.json", "catalogue.json", "package.json"], "compression": "maximum",
     "win": { "target": "nsis", "icon": "ui/identite/KING_DUCK.ico" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "KING DUCK", "language": "1036", "installerLanguages": ["fr_FR"], "artifactName": "KING_DUCK_Installation.exe", "deleteAppDataOnUninstall": false },
+    "nsis": { "include": "outils/installer.nsh", "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "KING DUCK", "language": "1036", "installerLanguages": ["fr_FR"], "artifactName": "KING_DUCK_Installation.exe", "deleteAppDataOnUninstall": false },
     "publish": [{ "provider": "github", "owner": "Itototoitow", "repo": "king-duck", "releaseType": "release" }]
   }
 }
