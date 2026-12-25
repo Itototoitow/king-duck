@@ -34,7 +34,7 @@ const s = (v, m) => garde(v, 'string', m), b = (v) => garde(v, 'boolean'), uuid 
 const actions = {
   'jeu.installer': (id) => jeux.installer(s(id)), 'jeu.reparer': (id) => jeux.reparer(s(id)), 'jeu.pause': (id) => jeux.pause(s(id)), 'jeu.reprendre': (id) => jeux.reprendre(s(id)), 'jeu.annuler': (id) => jeux.annuler(s(id)),
   'jeu.lancer': (id) => jeux.lancer(s(id)), 'jeu.quitter': (id) => jeux.quitter(s(id)), 'jeu.desinstaller': (id) => jeux.desinstaller(s(id)), 'jeu.dossier': (id) => jeux.ouvrirDossier(s(id)), 'jeu.raccourci': (id) => jeux.raccourci(s(id)),
-  'jeux.stockage': () => jeux.stockage(), 'jeux.actualiser': () => jeux.actualiser(),
+  'jeux.debloquer': (c) => jeux.debloquer(s(c, 40)), 'jeux.stockage': () => jeux.stockage(), 'jeux.actualiser': () => jeux.actualiser(),
   'jeux.choisirDossier': async () => { const r = await dialog.showOpenDialog(win, { title: 'Dossier des jeux', defaultPath: jeux.dossierParDefaut(), properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; reglages.dossier = path.basename(r.filePaths[0]).toUpperCase() === 'KING DUCK' ? r.filePaths[0] : path.join(r.filePaths[0], 'KING DUCK'); ecrire('reglages.json', reglages); appliquer(); return jeux.stockage(); },
   reglages: (p) => { garde(p, 'object'); for (const k of ['windows', 'reduire', 'raccourci', 'verifier', 'demandes', 'actu', 'badge', 'installation', 'silenceJeu', 'muet']) if (typeof p[k] === 'boolean') reglages[k] = p[k]; ecrire('reglages.json', reglages); appliquer(); },
   bibliotheque: (p) => { const t = JSON.stringify(garde(p, 'object')); if (t.length < 200000) ecrire('bibliotheque.json', JSON.parse(t)); },
@@ -92,7 +92,7 @@ if (!app.requestSingleInstanceLock()) app.quit(); else {
     try { tray = new Tray(path.join(UI, process.platform === 'win32' ? 'identite/KING_DUCK.ico' : 'identite/png/tete-32.png')); tray.setToolTip('KING DUCK'); tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Ouvrir KING DUCK', click: montrer }, { type: 'separator' }, { label: 'Quitter', click: () => { quitte = true; app.quit(); } }])); tray.on('click', montrer); } catch { tray = null; }
     creer(process.argv.includes('--discret')); lancerDepuis(process.argv);
     const veille = () => { compte.synchroniser().catch(() => {}); }; setInterval(veille, 60000); setInterval(() => { if (compte.horsligne) veille(); }, 15000);
-    const cat = () => { if (reglages.verifier !== false) jeux.actualiser().catch(() => {}); }; cat(); setInterval(cat, 30 * 60000); setInterval(() => jeux.diffuser(), 60000); verifierMaj(); setInterval(verifierMaj, 4 * 3600000);
+    const cat = () => { if (reglages.verifier !== false) jeux.actualiser().catch(() => {}); }; cat(); setInterval(cat, 10 * 60000); setInterval(() => jeux.diffuser(), 60000); verifierMaj(); setInterval(verifierMaj, 4 * 3600000);
   });
   app.on('before-quit', () => { quitte = true; }); app.on('window-all-closed', () => app.quit());
 }

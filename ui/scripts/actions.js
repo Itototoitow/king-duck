@@ -110,6 +110,10 @@ document.addEventListener('submit', (ev) => {
     return;
   const form = ev.target,
     values = new FormData(form);
+  if (form.id === 'code-beta') {
+    appelKD('jeux.debloquer', values.get('code')).then((r) => { if (r.ok) { dialog.close(); notify('Code accepté. Tu peux installer le jeu, bon test !'); } else form.querySelector('.kd-error').textContent = r.texte; });
+    return;
+  }
   if (form.id === 'filtrer') {
     genre = values.get('genre');
     onlyInstalled = values.has('installe');
@@ -163,6 +167,9 @@ document.addEventListener('click', (ev) => {
       break;
     case 'etat-jeu':
       run(g);
+      break;
+    case 'code-beta':
+      openDialog('Code bêta', `<p>Entre le code reçu pour tester ${g.titre} avant tout le monde.</p><form id="code-beta"><label>Code<input type="text" name="code" maxlength="40" required autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label><div class="kd-error" role="alert"></div>${formButtons('Valider')}</form>`);
       break;
     case 'installer-ok':
       dialog.close();

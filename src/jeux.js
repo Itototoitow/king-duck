@@ -13,12 +13,12 @@ const horsWindows = process.platform !== 'win32';
 
 class Jeux {
   constructor(prevenir) {
-    this.prevenir = prevenir; this.fiches = lire('jeux.json', {}); this.travaux = {}; this.enJeu = {}; this.erreurs = {}; this.reglages = {};
+    this.prevenir = prevenir; this.fiches = lire('jeux.json', {}); this.travaux = {}; this.enJeu = {}; this.erreurs = {}; this.reglages = {}; this.beta = lire('beta.json', []);
     const cache = lire('catalogue.json', null);
     this.catalogue = this.valider(cache) && cache.numero >= embarque.numero ? cache : embarque;
   }
   valider(c) {
-    return !!c && Number.isInteger(c.numero) && Array.isArray(c.jeux) && c.jeux.length > 0 && c.jeux.every((j) => /^[a-z0-9-]{2,40}$/.test(j.id) && typeof j.titre === 'string' && typeof j.version === 'string'
+    return !!c && Number.isInteger(c.numero) && Array.isArray(c.jeux) && c.jeux.length > 0 && c.jeux.every((j) => /^[a-z0-9-]{2,40}$/.test(j.id) && typeof j.titre === 'string' && typeof j.version === 'string' && (j.beta === undefined || (Array.isArray(j.beta) && j.beta.every((x) => /^[a-f0-9]{64}$/.test(x))))
       && (!j.fichier || (this.adresseSure(j.fichier.url) && /^[a-f0-9]{64}$/.test(j.fichier.sha256) && j.fichier.taille > 0 && typeof j.fichier.exe === 'string' && !path.isAbsolute(j.fichier.exe) && !j.fichier.exe.split(/[\\/]/).includes('..'))));
   }
   adresseSure(u) {
@@ -33,7 +33,16 @@ class Jeux {
     if (!this.valider(c) || c.numero < this.catalogue.numero) return false;
     this.catalogue = c; ecrire('catalogue.json', c); this.prevenir('catalogue', c); this.diffuser(); return true;
   }
-  sorti(j) { return !!j.fichier && (!j.sortieLe || Date.now() >= Date.parse(j.sortieLe)); }
+  sorti(j) { return !!j.fichier && (!j.sortieLe || Date.now() >= Date.parse(j.sortieLe) || (j.beta || []).some((h) => this.beta.includes(h))); }
+  // Code bêta : le catalogue public ne contient que son empreinte.
+  async debloquer(code) {
+    const h = crypto.createHash('sha256').update('king-duck:' + code.toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex'), trouve = () => this.catalogue.jeux.filter((j) => (j.beta || []).includes(h));
+    if (!trouve().length) await this.actualiser().catch(() => {}); const l = trouve();
+    if (!l.length) throw new ErreurKD('code_beta', 'Ce code n’est pas valable. Vérifie-le avec la personne qui te l’a donné.');
+    if (!this.beta.includes(h)) { this.beta.push(h); ecrire('beta.json', this.beta); } this.diffuser();
+    if (!l.some((j) => j.fichier)) throw new ErreurKD('beta_attente', 'Ton code est bon ! Le jeu n’est pas encore en ligne, le bouton apparaîtra tout seul.');
+    return l.map((j) => j.titre);
+  }
   exe(id) { const f = this.fiches[id]; return f && path.join(f.dossier, f.exe); }
   etat(j) {
     const t = this.travaux[j.id], f = this.fiches[j.id];

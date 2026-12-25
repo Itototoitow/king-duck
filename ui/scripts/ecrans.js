@@ -133,7 +133,7 @@ function home() {
       <div class="kicker">${icon(hasPlayed(g) ? 'clock' : 'crown', 17)} ${hasPlayed(g) ? 'Reprendre ma partie' : 'À découvrir'}</div>
       <h1>${gameTitle(g)}</h1>
       <div class="meta">${g.genre}<b>·</b>${g.mode}<i></i>${statusLine(g)}</div>
-      <div class="actions">${play(g)}${seeGame(g, 'Fiche du jeu', 'text-action')}</div>
+      <div class="actions">${play(g)}${seeGame(g, 'Fiche du jeu', 'text-action')}${status(g) === 'bientot' ? btn('code-beta', 'J’ai un code bêta', 'text-action', gid(g)) : ''}</div>
     </div>${expandControl()}
   </section>
   <div class="home-bottom">
@@ -255,7 +255,7 @@ function game() {
  <div class="feature-inner">
  <h1>${gameTitle(g)}</h1>
  <div class="meta">${g.auteur}<b>·</b>${g.genre}<b>·</b>${g.mode}<i></i>${fromStore ? price(g) : statusLine(g)}</div>
- <div class="actions">${play(g)}${heart(g)}${more(g)}</div></div>
+ <div class="actions">${play(g)}${heart(g)}${more(g)}${status(g) === 'bientot' ? btn('code-beta', 'J’ai un code bêta', 'text-action', gid(g)) : ''}</div></div>
  <div class="stats">${hasPlayed(g) && g.suivi ? `<span>Temps de jeu<strong>${g.suivi}</strong></span><span>Dernière partie<strong>${g.derniere}</strong></span>` : ''}</div>
  </section>
  <div class="page-inner game-more">${tabs(items, tab, 'onglet')}<div class="tabcontent">${content}</div></div>`;

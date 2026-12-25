@@ -1,5 +1,5 @@
 {
-  "name": "king-duck", "productName": "KING DUCK", "version": "1.0.0", "description": "KING DUCK, le launcher de King Duck Studios", "author": "King Duck Studios", "license": "UNLICENSED", "private": true, "main": "src/main.js",
+  "name": "king-duck", "productName": "KING DUCK", "version": "0.9.0", "description": "KING DUCK, le launcher de King Duck Studios", "author": "King Duck Studios", "license": "UNLICENSED", "private": true, "main": "src/main.js",
   "scripts": { "demarrer": "electron .", "fabriquer": "electron-builder --win nsis --x64 --publish never" },
   "dependencies": { "@supabase/supabase-js": "^2.121.0", "electron-updater": "^6.6.2", "yauzl": "^3.4.0" },
   "devDependencies": { "electron": "^45.8.2", "electron-builder": "^26.18.0" },
@@ -7,6 +7,6 @@
     "appId": "com.kingduck.launcher", "productName": "KING DUCK", "copyright": "© 2026 King Duck Studios", "electronLanguages": ["fr", "en-US"], "files": ["src/**", "ui/**", "config.json", "catalogue.json", "package.json"], "compression": "maximum",
     "win": { "target": "nsis", "icon": "ui/identite/KING_DUCK.ico" },
     "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "KING DUCK", "language": "1036", "installerLanguages": ["fr_FR"], "artifactName": "KING_DUCK_Installation.exe", "deleteAppDataOnUninstall": false },
-    "publish": [{ "provider": "github", "owner": "Itototoitow", "repo": "king-duck" }]
+    "publish": [{ "provider": "github", "owner": "Itototoitow", "repo": "king-duck", "releaseType": "release" }]
   }
 }
