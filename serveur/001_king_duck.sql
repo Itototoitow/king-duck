@@ -80,7 +80,7 @@ create or replace function public.kd_cle(p text) returns text language sql immut
 create or replace function public.kd_pseudo_ok(p text) returns boolean language sql immutable set search_path = '' as $$
   select p ~ '^[[:alnum:]_.-]{3,20}$' and p ~ '[[:alpha:]]' and length(regexp_replace(p,'[^0-9]','','g')) < 8
     and lower(p) !~ '\.(com|org|fr|net|be|ch|io|gg|me|eu|co|ca|info|dev)$'
-    and public.kd_cle(p) !~ '^(kingduck|king-duck|king_duck|king\.duck|admin|administrateur|moderateur|moderation|support|itow|systeme)' $$;
+    and public.kd_cle(p) !~ '^(kingduck|king-duck|king_duck|king\.duck|admin|administrateur|moderateur|moderation|support|itow.|systeme)' $$;
 
 create or replace function public.kd_uid() returns uuid language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := auth.uid(); begin
