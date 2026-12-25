@@ -121,7 +121,7 @@ async function reglages() {
   const z = $('#reglages'); if (!z) return; const u = (await sb.auth.getSession()).data.session?.user; if (!u || !z.isConnected) return; const externe = u.app_metadata?.provider !== 'email', app = (u.factors || []).some((f) => f.status === 'verified') || double;
   const ligne = (titre, texte, action, f) => { const d = document.createElement('div'), t = document.createElement('div'), b = document.createElement('strong'), p = document.createElement('span'); b.textContent = titre; p.textContent = texte; t.append(b, p); d.append(t); if (action) { const k = document.createElement('button'); k.type = 'button'; k.className = 'petit'; k.textContent = action; k.addEventListener('click', f); d.append(k); } z.append(d); };
   z.textContent = '';
-  if (reseau?.equipe?.etat === 'active') ligne('Espace staff', reseau.equipe.role, 'Ouvrir', () => (reseau.equipe.ouvert ? (location.href = '/studio') : aller('verif')));
+  if (reseau?.equipe?.etat === 'active') ligne('Espace staff', reseau.equipe.role, 'Ouvrir', () => window.open(reseau.equipe.ouvert ? '/studio' : '/compte?suite=studio', 'kd-studio')); // nouvel onglet : le site reste ouvert ici
   ligne('Adresse e-mail', u.email || '');
   if (!externe) ligne('Mot de passe', 'Réservé à ton compte KING DUCK.', 'Modifier', () => aller('motdepasse'));
   ligne('Double authentification', app ? 'Activée. Pour la gérer, ouvre Paramètres dans le launcher.' : 'Protège ton compte avec une application sur ton téléphone.', app ? '' : 'Configurer', () => aller('activer'));
