@@ -18,7 +18,7 @@ const MARQUES = {"google": "<path fill=\"#4285F4\" d=\"M22.56 12.25c0-.78-.07-1.
 let services = [];
 const carres = () => (services.length ? `<div class="ou"><span>ou continuer avec</span></div><div class="carres">${services.map((k) => `<button type="button" class="carre" data-service="${k}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">${MARQUES[SERVICES[k][0]]}</svg><span>${SERVICES[k][1]}</span></button>`).join('')}</div>` : '');
 const lireServices = async () => { try { const r = await (await fetch(sb.supabaseUrl + '/auth/v1/settings', { headers: { apikey: sb.supabaseKey } })).json(); services = Object.keys(SERVICES).filter((k) => r.external?.[k]); if (services.length && $('#carres')) $('#carres').innerHTML = carres(); } catch { /* sans réseau, le formulaire suffit */ } };
-let reseau = null;
+let reseau = null, double = false, facteur = null;
 let email = '', pseudo = '', motif = 'signup', vientDeSeConnecter = false;
 const dire = (e) => e?.message === 'compte_suspendu' ? (e.details ? 'Ton compte est suspendu jusqu’au ' + e.details + '.' : 'Ton compte est banni.') + (e.hint ? ' Motif : ' + e.hint : '') : TEXTES[e?.code] || TEXTES[e?.message] || (e?.name === 'AuthRetryableFetchError' || /fetch/i.test(e?.message || '') ? 'Pas de connexion à KING DUCK. Vérifie ton réseau et réessaie.' : 'Quelque chose a coincé. Réessaie dans un instant.');
 const ok = ({ data, error }) => { if (error) throw error; return data; };
@@ -36,12 +36,14 @@ const ECRANS = {
   a2f: () => `<h1>Double authentification</h1><p>Entre le code de ton application, ou un code de secours.</p><form>${champ('code', 'Code', 'text', 'one-time-code', '', 'maxlength="20"')}${bouton('Valider')}</form><div class="sous"><button type="button" class="lien" data-sortir>Annuler</button></div>`,
   nouveau: () => `<h1>Nouveau mot de passe</h1><form>${champ('mdp', 'Mot de passe', 'password', 'new-password', '10 caractères minimum.', MDP)}${bouton('Enregistrer')}</form>`,
   profil: () => `<h1>Choisis ton pseudo</h1><form>${PSEUDO}${CASES}${bouton('Continuer')}</form><div class="sous"><button type="button" class="lien" data-sortir>Me déconnecter</button></div>`,
+  activer: () => `<h1>Double authentification</h1><p>${reseau?.equipe ? 'Elle est obligatoire pour ouvrir l’espace staff. ' : ''}Il te faut une application comme Google Authenticator sur ton téléphone.</p><div id="qr"><p>Préparation du code…</p></div><form>${champ('code', 'Code à 6 chiffres affiché dans l’application', 'text', 'one-time-code', '', 'inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"')}${bouton('Activer')}</form><div class="sous">${lien('espace', 'Plus tard')}</div>`,
+  secours: () => `<h1>Tes codes de secours</h1><p>La double authentification est activée. Garde ces codes en lieu sûr : si tu perds ton téléphone, un seul suffit pour te reconnecter. <strong>Ils ne seront plus affichés.</strong></p><ol id="codes"></ol><div class="sous"><button type="button" class="bouton" data-codes>Télécharger les codes</button>${lien('espace', 'C’est noté')}</div>`,
   espace: () => `<h1>Salut <span data-pseudo></span> !</h1><div id="messages"></div><div id="launcher-bloc"></div><div class="sous"><button type="button" class="lien" data-sortir>Me déconnecter</button></div>`,
 };
 let ecran = '';
 function aller(nom) {
   ecran = nom; vue.innerHTML = ECRANS[nom](); if ($('[data-email]')) $('[data-email]').textContent = email; if (email && $('#email')) $('#email').value = email; if (pseudo && $('#pseudo')) $('#pseudo').value = pseudo;
-  if (nom === 'espace') espace(); else if (nom !== 'inscription' || vientDeSeConnecter) $('input')?.focus();
+  if (nom === 'activer') preparer(); if (nom === 'espace') espace(); else if (nom !== 'inscription' || vientDeSeConnecter) $('input')?.focus();
 }
 function erreur(t, info) { const p = $('.erreur'); if (p) { p.textContent = t; p.hidden = !t; p.setAttribute('role', info ? 'status' : 'alert'); } }
 async function verifierPseudo() { const r = ok(await sb.rpc('pseudo_libre', { p_pseudo: pseudo })); if (r === 'pris') refus('pseudo_pris'); if (r !== 'libre') refus('pseudo_invalide'); }
@@ -49,7 +51,10 @@ async function creerProfil() { ok(await sb.rpc('creer_profil', { p_pseudo: pseud
 async function suite() {
   const n = ok(await sb.auth.mfa.getAuthenticatorAssuranceLevel()); if (n.nextLevel === 'aal2' && n.currentLevel !== 'aal2') return aller('a2f');
   if (motif === 'recovery') return aller('nouveau');
-  const r = ok(await sb.rpc('synchroniser', { p_jeu: null })); if (!r?.profil) return aller('profil'); pseudo = r.profil.pseudo; reseau = r; if (new URLSearchParams(location.search).get('suite') === 'studio' && r.equipe?.etat === 'active') { location.replace('/studio'); return; } aller('espace');
+  const r = ok(await sb.rpc('synchroniser', { p_jeu: null })); if (!r?.profil) return aller('profil'); pseudo = r.profil.pseudo; reseau = r; double = n.currentLevel === 'aal2';
+  // Vers l'espace staff seulement si le serveur va vraiment l'ouvrir. Sinon on reste ici, sans boucle.
+  if (new URLSearchParams(location.search).get('suite') === 'studio' && r.equipe?.etat === 'active') { if (double) { location.replace('/studio'); return; } history.replaceState(null, '', '/compte'); return aller('activer'); }
+  aller('espace');
 }
 const ENVOI = {
   async inscription(v) { email = v('email').trim().toLowerCase(); pseudo = v('pseudo').trim(); motif = 'signup'; await verifierPseudo(); const d = ok(await sb.auth.signUp({ email, password: v('mdp') })); if (d.user && !d.user.identities?.length) refus('user_already_exists'); aller('code'); },
@@ -68,6 +73,10 @@ const ENVOI = {
     await suite();
   },
   async nouveau(v) { ok(await sb.auth.updateUser({ password: v('mdp') })); await sb.auth.signOut({ scope: 'others' }); motif = 'signup'; await suite(); },
+  async activer(v) {
+    if (!facteur) refus('mfa_verification_failed'); ok(await sb.auth.mfa.challengeAndVerify({ factorId: facteur, code: v('code').replace(/\D/g, '') })); facteur = null; double = true; await sb.auth.refreshSession();
+    const codes = ok(await sb.rpc('creer_secours')); aller('secours'); for (const c of codes) { const l = document.createElement('li'); l.textContent = c; $('#codes').append(l); }
+  },
   async profil(v) { pseudo = v('pseudo').trim(); await verifierPseudo(); await creerProfil(); await suite(); },
 };
 vue.addEventListener('submit', async (ev) => {
@@ -78,6 +87,7 @@ document.addEventListener('click', async (ev) => {
   const t = ev.target.closest('button'); if (!t) return;
   if (t.dataset.aller) aller(t.dataset.aller);
   if (t.dataset.service) { t.disabled = true; const { error } = await sb.auth.signInWithOAuth({ provider: t.dataset.service, options: { redirectTo: location.origin + '/compte', ...(t.dataset.service === 'azure' ? { scopes: 'email' } : {}) } }); if (error) { t.disabled = false; erreur(dire(error)); } }
+  if ('codes' in t.dataset) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['Codes de secours KING DUCK\r\nChaque code marche une seule fois.\r\n\r\n' + [...document.querySelectorAll('#codes li')].map((x) => x.textContent).join('\r\n')], { type: 'text/plain;charset=utf-8' })); a.download = 'KING_DUCK_codes_de_secours.txt'; a.click(); }
   if ('charte' in t.dataset) { ev.preventDefault(); $('#charte').showModal(); }
   if ('sortir' in t.dataset) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); pseudo = ''; motif = 'signup'; aller('connexion'); }
   if ('renvoyer' in t.dataset) { t.disabled = true; const { error } = motif === 'recovery' ? await sb.auth.resetPasswordForEmail(email) : await sb.auth.resend({ type: 'signup', email }); erreur(error ? dire(error) : 'Nouveau code envoyé.', !error); setTimeout(() => { t.disabled = false; }, 60000); }
@@ -85,15 +95,24 @@ document.addEventListener('click', async (ev) => {
   if (t.id === 'non') { $('#installer').close(); memo.ecrire('kd-launcher', 'plus-tard'); }
 });
 $('#installer').addEventListener('cancel', () => memo.ecrire('kd-launcher', 'plus-tard'));
+/* Double authentification : le QR code vient du serveur et ne quitte pas cette page. */
+async function preparer() {
+  try {
+    const l = ok(await sb.auth.mfa.listFactors()); for (const f of l.all.filter((x) => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const d = ok(await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Site · ' + Date.now().toString(36), issuer: 'KING DUCK' })); facteur = d.id;
+    const z = $('#qr'); if (!z) return; z.textContent = ''; const i = document.createElement('img'), p = document.createElement('p'), c = document.createElement('code'); i.src = d.totp.qr_code; i.alt = 'QR code à scanner avec l’application'; i.width = i.height = 220; p.textContent = 'Scanne ce QR code dans l’application, ou tape cette clé : '; c.textContent = d.totp.secret; p.append(c); z.append(i, p);
+  } catch (e) { const z = $('#qr'); if (z) z.textContent = ''; erreur(dire(e)); }
+}
 /* Messages du studio : staff, invitations et avertissements. Tout le texte variable passe par textContent. */
 function messages() {
   const z = $('#messages'); if (!z || !reseau) return; z.textContent = '';
   const bloc = (titre, texte, actions) => { const d = document.createElement('div'); d.className = 'message'; const h = document.createElement('h2'), p = document.createElement('p'), a = document.createElement('div'); h.textContent = titre; p.textContent = texte; a.className = 'choix'; for (const [t, f, cls] of actions) { const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'bouton'; b.textContent = t; b.addEventListener('click', async () => { b.disabled = true; try { await f(); } catch (e) { p.textContent = dire(e); b.disabled = false; } }); a.append(b); } d.append(h, p, a); z.append(d); };
   const agir = (n, args) => async () => { ok(await sb.rpc(n, args)); await suite(); };
   for (const x of reseau.avis || []) bloc('Avertissement', 'L’équipe de King Duck Studios t’a envoyé un avertissement. Motif : ' + x.motif, [['J’ai compris', agir('avis_lu', { p_id: x.id })]]);
-  if (reseau.equipe?.etat === 'active') bloc('Espace staff', reseau.equipe.role, [['Ouvrir l’espace staff', async () => { location.href = '/studio'; }]]);
+  if (reseau.equipe?.etat === 'active') bloc('Espace staff', reseau.equipe.role + (double ? '' : ' · Active d’abord la double authentification.'), [double ? ['Ouvrir l’espace staff', async () => { location.href = '/studio'; }] : ['Activer', async () => aller('activer')]]);
   if (reseau.equipe?.etat === 'pending') bloc('Rejoindre le staff ?', 'On te propose le rôle ' + reseau.equipe.role + '.', [['Accepter', agir('repondre_invitation', { p_quoi: 'staff', p_oui: true })], ['Refuser', agir('repondre_invitation', { p_quoi: 'staff', p_oui: false }), 'lien']]);
   for (const x of reseau.invitations || []) bloc('Tu es invité à un test', 'L’équipe te propose de tester ' + x.nom + ' avant sa sortie.', [['Accepter', agir('repondre_invitation', { p_quoi: x.jeu, p_oui: true })], ['Refuser', agir('repondre_invitation', { p_quoi: x.jeu, p_oui: false }), 'lien']]);
+  if (!double && reseau.equipe?.etat !== 'active') bloc('Protège ton compte', 'Avec la double authentification, ton mot de passe seul ne suffit plus pour entrer.', [['Activer', async () => aller('activer')]]);
 }
 /* La proposition d'installer : seulement sur PC Windows, et une seule fois. */
 function espace() {

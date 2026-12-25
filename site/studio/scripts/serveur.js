@@ -9,9 +9,9 @@ const Serveur = (() => {
   const PORTES = {
     non_connecte: () => ecran('Connecte-toi', 'L’espace staff est réservé à l’équipe de King Duck Studios.', undefined, 'Me connecter'),
     a2f_requise: () => ecran('Double authentification', 'Entre ton code pour ouvrir l’espace staff.', undefined, 'Continuer'),
-    a2f_obligatoire: () => ecran('Active la double authentification', 'Elle est obligatoire pour le staff. Dans le launcher KING DUCK, ouvre Paramètres, puis Compte, et configure l’authentification à deux facteurs. Reconnecte-toi ensuite ici.', undefined, 'Me reconnecter'),
-    pas_staff: () => ecran('Accès réservé', 'Ce compte ne fait pas partie du staff.'),
-    compte_suspendu: () => ecran('Compte suspendu', 'Ce compte ne peut pas ouvrir l’espace staff.'),
+    a2f_obligatoire: () => ecran('Active la double authentification', 'Elle est obligatoire pour le staff, car ces comptes peuvent bannir des gens. Ça prend deux minutes.', undefined, 'L’activer maintenant'),
+    pas_staff: () => ecran('Accès réservé', 'Ce compte ne fait pas partie du staff.', '/compte'),
+    compte_suspendu: () => ecran('Compte suspendu', 'Ce compte ne peut pas ouvrir l’espace staff.', '/compte'),
   };
   async function appel(nom, args) {
     const { data, error } = await sb.rpc(nom, args); if (!error) return data;
@@ -23,7 +23,7 @@ const Serveur = (() => {
     agir: (op, id, d) => appel('studio_agir', { p_op: op, p_id: id || '', d }),
     async demarrer() {
       const { data } = await sb.auth.getSession(); if (!data.session) { PORTES.non_connecte(); return null; }
-      try { return await appel('studio_lire'); } catch (e) { if (e.sortie === 'a2f_obligatoire') await sb.auth.signOut({ scope: 'local' }).catch(() => {}); if (e.sortie) PORTES[e.sortie](); else ecran('Espace staff indisponible', e.message, '/studio', 'Réessayer'); return null; }
+      try { return await appel('studio_lire'); } catch (e) { if (e.sortie) PORTES[e.sortie](); else ecran('Espace staff indisponible', e.message, '/studio', 'Réessayer'); return null; }
     },
   };
 })();
