@@ -185,7 +185,7 @@ function commonAction(a, id) {
       const s = actor();
       modal(
         'Mon compte',
-        `${person(s.id, role(s.role).name, 48)}<div class="menu-list">${preview ? rowAct('end-preview', 'Quitter l’aperçu', 'eye-off') : rowAct('staff-card', 'Ma fiche du staff', 'contact-round', s.id) + (isOwner() ? '<a href="#settings" class="item">' + ic('settings') + '<span>Paramètres du studio</span>' + ic('chevron-right', 17) + '</a>' : '') + '<a href="/compte" class="item">' + ic('arrow-up-right') + '<span>Retour à mon compte</span>' + ic('chevron-right', 17) + '</a>'}</div>`
+        `${person(s.id, role(s.role).name, 48)}<div class="menu-list">${preview ? rowAct('end-preview', 'Quitter l’aperçu', 'eye-off') : rowAct('staff-card', 'Ma fiche du staff', 'contact-round', s.id) + (isOwner() ? '<a href="#settings" class="item">' + ic('settings') + '<span>Paramètres du studio</span>' + ic('chevron-right', 17) + '</a>' : '') + '<a href="/" class="item">' + ic('arrow-left') + '<span>Retour au site</span>' + ic('chevron-right', 17) + '</a>' + '<a href="/compte" class="item">' + ic('arrow-up-right') + '<span>Retour à mon compte</span>' + ic('chevron-right', 17) + '</a>'}</div>`
       );
       break;
     }

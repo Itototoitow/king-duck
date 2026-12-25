@@ -2,6 +2,7 @@
 const icons = {
   'arrow-down-up':
     '<path d="m3 16 4 4 4-4" />\n  <path d="M7 20V4" />\n  <path d="m21 8-4-4-4 4" />\n  <path d="M17 4v16" />',
+  'arrow-left': '<path d="m12 19-7-7 7-7" />\n  <path d="M19 12H5" />',
   'arrow-right': '<path d="M5 12h14" />\n  <path d="m12 5 7 7-7 7" />',
   'arrow-up-right': '<path d="M7 7h10v10" />\n  <path d="M7 17 17 7" />',
   ban: '<circle cx="12" cy="12" r="10" />\n  <path d="M4.929 4.929 19.07 19.071" />',
