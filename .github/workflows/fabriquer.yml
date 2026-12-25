@@ -1,6 +1,11 @@
 name: Fabriquer KING DUCK
 on:
   workflow_dispatch:
+    inputs:
+      publier:
+        description: Mettre cette version en ligne pour tout le monde
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
@@ -39,3 +44,22 @@ jobs:
           path: |
             dist/KING_DUCK_Installation.exe
             dist/latest.yml
+  # Mise en ligne : seulement si la case « publier » est cochée, et seulement après l'essai Windows réussi.
+  publier:
+    needs: windows
+    if: ${{ inputs.publier }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: KING_DUCK_Installation, path: sortie }
+      - name: Mettre en ligne
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          grep -q "^version: $V$" sortie/latest.yml || { echo "::error::latest.yml ne correspond pas à la version $V"; exit 1; }
+          if gh release view "v$V" >/dev/null 2>&1; then echo "::error::La version $V est déjà en ligne. Il n'y a rien de nouveau à publier."; exit 1; fi
+          gh release create "v$V" sortie/KING_DUCK_Installation.exe sortie/latest.yml --target "$GITHUB_SHA" --title "KING DUCK $V" --notes "Nouvelle version du launcher KING DUCK." --latest
