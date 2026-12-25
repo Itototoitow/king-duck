@@ -33,6 +33,8 @@ jobs:
           Start-Process 'kingduck://ouvrir'; Start-Sleep 15
           if (-not (Get-Process 'KING DUCK' -ErrorAction SilentlyContinue | Where-Object MainWindowTitle)) { throw 'kingduck:// n''ouvre pas la fenêtre' }
           Write-Output 'kingduck:// ouvre bien KING DUCK'
+          Start-Process 'kingduck://jouer/minuit'; Start-Sleep 6
+          if (-not (Get-Process 'KING DUCK' -ErrorAction SilentlyContinue | Where-Object MainWindowTitle)) { throw 'kingduck://jouer a fermé la fenêtre' }
           Stop-Process -Name 'KING DUCK' -Force; Start-Sleep 3
           $un = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
           Start-Process $un.FullName -ArgumentList '/S' -Wait; Start-Sleep 8

@@ -82,6 +82,13 @@ async function proposerJeu(g, essais = 20) {
   if (status(g) !== 'installer' || dialog.open) return;
   await run(g); noterFermeture('jeu:' + g.id);
 }
+// Un site partenaire demande un jeu qui n'est pas encore installé.
+function demanderJeu(id) {
+  const g = E.jeux.find((j) => j.id === id); if (!g) return;
+  if (status(g) !== 'bientot') { derniereProposition = Date.now(); return void run(g); }
+  if (dialog.open) return;
+  openDialog(g.titre + ' arrive bientôt', `<p>${g.titre} sort le ${g.sortie}. Si tu fais partie des testeurs, entre ton code pour y jouer tout de suite.</p><div class="form-actions">${btn('fermer', 'D’accord', 'secondary')}${btn('code-beta', 'J’ai un code bêta', 'primary', gid(g))}</div>`);
+}
 function proposer(fin = false) {
   if (document.documentElement.classList.contains('kd-app-ouverte') || page !== 'accueil' || dialog.open || E.K.reseau?.avis?.length) return;
   for (const i of hasMember() ? E.K.reseau?.invitations || [] : []) {

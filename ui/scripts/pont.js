@@ -46,6 +46,7 @@ function montrerAvis() { const a = E.K.reseau?.avis?.[0]; if (!a || page === 'co
 window.addEventListener('load', () => {
   let t = ''; try { t = sessionStorage.getItem('kd-suspendu') || ''; sessionStorage.removeItem('kd-suspendu'); } catch {}
   barreTelechargement();
+  if (page !== 'connexion') { let j = ''; try { j = sessionStorage.getItem('kd-jouer') || ''; sessionStorage.removeItem('kd-jouer'); } catch {} if (j) setTimeout(demanderJeu, 900, j); }
   if (t && page === 'connexion') openDialog('Compte suspendu', '<p>' + esc(t) + '</p>' + btn('fermer', 'Fermer', 'secondary')); else montrerAvis();
 });
 const majJeux = () => { E.jeux = E.jeuxDepuis(E.K); state.etats = { ...E.K.etats }; };
@@ -60,6 +61,7 @@ window.KD.sur((type, v) => {
   if (type === 'deconnecte') { if (page !== 'connexion' && !state.invite) location.replace(href('connexion')); return; }
   if (type === 'fournisseurs') { K.fournisseurs = v; if (page === 'connexion') surConnexion?.(type, v); return; }
   if (type === 'erreur') { openDialog(v.titre, (page === 'connexion' ? '' : duck('error-duck', true)) + '<p>' + esc(v.texte) + '</p>' + btn('fermer', 'Fermer', 'secondary')); return; }
+  if (type === 'demande-jeu') { if (page === 'connexion') { try { sessionStorage.setItem('kd-jouer', v.id); } catch {} } else demanderJeu(v.id); return; }
   if (type === 'partie-lancee') { barrePrete = null; barreTelechargement(); return; }
   if (type === 'installe') { if (!v.maj) { barrePrete = E.jeux.find((j) => j.id === v.id); barreTelechargement(); } const suivi = $('#kd-telechargements'); if (!v.maj && suivi && dialog.open && page !== 'connexion') { openDialog(v.titre + ' est prêt !', duck('error-duck', true) + '<p>L’installation est terminée. On y va ?</p><div class="form-actions">' + btn('fermer', 'Plus tard', 'secondary') + btn('etat-jeu', 'Jouer', 'primary wide', gid(E.jeux.find((j) => j.id === v.id))) + '</div>'); return; } if (page === 'accueil') $('.royal')?.classList.add('success'); if (shouldNotify('installation')) notify(v.titre + (v.maj ? ' est à jour.' : ' est installé. Tu peux jouer.')); return; }
   if (type === 'partie-finie') { if (v.premiere && prefs.badge && page !== 'connexion' && v.id === 'minuit') openDialog('Badge gagné', duck('error-duck', true) + '<h3>Premier séjour</h3><p>Tu as lancé Hôtel Minuit. Le roi approuve.</p>' + btn('fermer', 'Continuer', 'primary')); else notify('Partie terminée · ' + E.duree(v.secondes)); return; }

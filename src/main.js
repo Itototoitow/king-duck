@@ -75,8 +75,16 @@ function creer(discret) {
   win.once('ready-to-show', () => { if (!discret) win.show(); }); win.on('close', (e) => { if (!quitte && reglages.reduire !== false && tray) { e.preventDefault(); win.hide(); } });
   win.loadURL(SITE + (compte.reseau?.profil ? 'accueil.html' : 'index.html'));
 }
-// Le site ouvre l'app avec kingduck://ouvrir : on montre la fenêtre, et on ignore tout le reste de l'adresse.
-const lancerDepuis = (argv) => { if (argv.some((x) => /^kingduck:/i.test(x))) return false; const a = argv.find((x) => x.startsWith('--jouer=')); if (a) { const id = a.slice(8); jeux.lancer(id).catch((e) => { montrer(); envoyer('erreur', { id, titre: 'KING DUCK', texte: e.message }); }); return true; } return false; };
+// Un site ouvre l'app avec kingduck://ouvrir, ou un jeu avec kingduck://jouer/<jeu>. Tout le reste de l'adresse est ignoré.
+function ouvrirJeu(id) {
+  montrer(); const j = jeux.catalogue.jeux.find((x) => x.id === id); if (!j || jeux.enJeu[id]) return;
+  if (['jouer', 'maj'].includes(jeux.etat(j))) return void jeux.lancer(id).catch((e) => envoyer('erreur', { id, titre: j.titre, texte: e.message }));
+  const dire = () => envoyer('demande-jeu', { id }); if (win.webContents.isLoading()) win.webContents.once('did-finish-load', dire); else dire();
+}
+const lancerDepuis = (argv) => {
+  const u = argv.find((x) => /^kingduck:/i.test(x)); if (u) { const m = /^kingduck:\/\/jouer\/([a-z0-9-]{2,40})\/?$/i.exec(u); if (!m) return false; ouvrirJeu(m[1].toLowerCase()); return true; }
+  const a = argv.find((x) => x.startsWith('--jouer=')); if (a) { const id = a.slice(8); jeux.lancer(id).catch((e) => { montrer(); envoyer('erreur', { id, titre: 'KING DUCK', texte: e.message }); }); return true; } return false;
+};
 if (!app.requestSingleInstanceLock()) app.quit(); else {
   app.on('second-instance', (_e, argv) => { if (!lancerDepuis(argv)) montrer(); });
   app.setAppUserModelId('com.kingduck.launcher');
