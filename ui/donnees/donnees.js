@@ -27,7 +27,7 @@ window.EXEMPLES = (() => {
     identite: 'Invité',
     photos: { hotel: 'La façade de l’hôtel', couloir: 'Le Concierge', reception: 'La réception', hall: 'La salle de bal', ascenseur: 'Le Portier' },
     statutAmis: 'Aucun ami en ligne',
-    maquettes: { hotel: 'hotel-minuit.jpg', scenes: 'interieurs.jpg', autres: 'catalogue.png' },
+    maquettes: { hotel: 'hotel-minuit.jpg', scenes: 'interieurs.jpg', autres: 'catalogue.webp' },
     etats: { installer: 'Installer', installation: 'Installation', maj: 'Mettre à jour', jouer: 'Jouer', lancement: 'Lancement', cours: 'En cours', erreur: 'Réparer', bientot: 'Bientôt', indisponible: 'Indisponible' },
     prixGratuit: 'Gratuit',
     bientot: { id: 'projet', titre: 'Prochain jeu King Duck Studios', description: 'Il n’est pas encore annoncé.' },

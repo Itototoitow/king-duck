@@ -614,7 +614,7 @@ body[data-page='parametres'].offline .settings-nav {
   --size: clamp(65px, 8vh, 118px);
   background:
     linear-gradient(90deg, #11101a 0%, #1e193153 72%, #151421bc),
-    var(--wallpaper, url(../images/baie.png)) 55% 57% / cover;
+    var(--wallpaper, url(../images/baie.webp)) 55% 57% / cover;
   color: #fff;
 }
 .account-strip > div {
@@ -650,7 +650,7 @@ body[data-page='parametres'].offline .settings-nav {
   min-height: clamp(135px, 21vh, 400px);
   background:
     linear-gradient(90deg, #110d23af, #10112318),
-    url(../images/baie.png) center 62% / cover;
+    url(../images/baie.webp) center 62% / cover;
   margin-bottom: 12px;
 }
 .about-brand img {

@@ -1,5 +1,8 @@
 {
  "numero": 2,
+ "launcher": {
+  "pret": false
+ },
  "jeux": [
   {
    "id": "minuit",

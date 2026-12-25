@@ -72,7 +72,7 @@ html[data-theme='clair'] .pf-audience button:hover {
   align-items: end;
   justify-content: space-between;
   overflow: hidden;
-  background: var(--wallpaper, url(../images/baie.png)) no-repeat center 61% / cover;
+  background: var(--wallpaper, url(../images/baie.webp)) no-repeat center 61% / cover;
   color: #fffaf6;
   min-height: clamp(246px, 36vh, 510px);
   border-radius: 16px;
@@ -372,7 +372,7 @@ html[data-theme='clair'] .pf-audience button:hover {
 }
 .pf-walls .pf-pick span {
   display: block;
-  background: var(--wallpaper, url(../images/baie.png)) center 59% / cover;
+  background: var(--wallpaper, url(../images/baie.webp)) center 59% / cover;
   aspect-ratio: 1.53;
   border-radius: 9px;
 }

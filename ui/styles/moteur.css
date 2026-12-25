@@ -2,3 +2,9 @@
 .kd-dl progress::-webkit-progress-bar{background:rgba(140,140,170,.25)}.kd-dl progress::-webkit-progress-value{background:#ff2a93;transition:width .3s}
 .kd-infos{display:grid;gap:8px;margin:14px 0}.kd-infos div{display:flex;justify-content:space-between;gap:20px}.kd-infos dt{opacity:.7}.kd-infos dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .kd-texte p{margin:0 0 12px}
+
+/* Version web */
+.app-pc { display: inline-flex; align-items: center; gap: 9px; background: #ff3d97; color: #1a0511; font-weight: 700; border: 0; border-radius: 9px; padding: 9px 14px; white-space: nowrap; }
+.app-pc:hover { background: #ff62ad; }
+.kd-etapes { padding-left: 1.2em; display: grid; gap: 10px; text-align: left; }
+@media (max-width: 1320px) { .app-pc span { display: none; } .app-pc { padding: 9px; } }

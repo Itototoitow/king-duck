@@ -55,10 +55,17 @@ async function lancerAction(methode, g) {
   return r.ok;
 }
 function voirTelechargements() { openDialog('Téléchargements', '<div id="kd-telechargements">' + telechargementsHTML() + '</div>'); }
+/* Version web : les jeux se téléchargent et se lancent depuis le launcher. */
+function installerApp(g) {
+  const { pc, launcherPret } = E.K, intro = g ? `Pour installer ${g.titre} et y jouer, il te faut le launcher KING DUCK. ` : 'Le launcher se met sur ton bureau. ';
+  try { localStorage.setItem('kd:app-vue', '1'); } catch {}
+  openDialog(pc && launcherPret ? 'Installer KING DUCK sur ton PC ?' : 'KING DUCK sur PC', duck('error-duck', true) + `<p>${!launcherPret ? 'Le launcher arrive bientôt. En attendant, tu peux déjà tout faire ici : ton profil, tes amis et tes réglages.' : pc ? intro + 'Il est gratuit, et tu gardes le même compte, les mêmes amis et le même profil.' : 'Les jeux s’installent sur un PC Windows. Ouvre <strong>kingduckstudios.com</strong> sur ton PC pour télécharger le launcher.'}</p><div class="form-actions">${pc && launcherPret ? btn('fermer', 'Plus tard', 'secondary') + btn('app-telecharger', icon('download') + ' Installer', 'primary wide') : btn('fermer', 'D’accord', 'primary')}</div>`);
+}
 async function run(g) {
   const st = offline() && status(g) === 'maj' ? 'jouer' : status(g);
   if (dialog.open) dialog.close();
   if (st === 'installation') return voirTelechargements();
+  if (E.K.web && st === 'installer') return installerApp(g);
   if (st === 'installer' || st === 'maj') {
     const maj = st === 'maj', d = await appelKD('jeux.stockage');
     openDialog(
@@ -169,6 +176,13 @@ document.addEventListener('click', (ev) => {
     case 'en-ligne':
       notify('Je cherche le réseau…');
       appelKD('amis.sync').then((r) => { if (!r.ok) notify('Toujours pas de réseau.'); });
+      break;
+    case 'app-pc':
+      installerApp();
+      break;
+    case 'app-telecharger':
+      appelKD('launcher.telecharger');
+      openDialog('Le téléchargement démarre', '<ol class="kd-etapes"><li>Ouvre <strong>KING_DUCK_Installation.exe</strong> dans tes téléchargements.</li><li>Windows affichera sans doute « éditeur inconnu », car le launcher n’est pas encore signé. Clique sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.</li><li>Connecte-toi avec le même compte.</li></ol>' + btn('fermer', 'Compris', 'primary'));
       break;
     case 'etat-jeu':
       run(g);
@@ -374,3 +388,5 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 render();
+// Première visite sur le web : on propose le launcher une seule fois, sur PC seulement.
+if (E.K.web && page === 'accueil' && E.K.pc && E.K.launcherPret && hasMember()) window.addEventListener('load', () => { let vu = '1'; try { vu = localStorage.getItem('kd:app-vue'); } catch {} if (!vu && !dialog.open) installerApp(); });

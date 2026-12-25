@@ -121,6 +121,7 @@ function applyPreferences() {
 }
 desktopTheme.addEventListener('change', applyPreferences);
 applyPreferences();
+if (E.K.web) delete groupsKD.jeux; // le dossier des jeux n'existe que dans le launcher
 const defaultSection = Object.keys(groupsKD)[0];
 function settingsURL(section = defaultSection) {
   if (page === 'parametres') return location.pathname.split('/').pop() + location.search + '#' + section;

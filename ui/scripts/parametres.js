@@ -60,6 +60,7 @@ function staffRow() {
       : prefRow('Espace staff', esc(e.role), actionKD('staff-ouvrir', 'Ouvrir' + icon('next', 16)))
   );
 }
+const nomAppareil = (a) => { if (!a) return 'Appareil'; if (a.startsWith('KING DUCK')) return a; const n = /Edg\//.test(a) ? 'Edge' : /OPR\//.test(a) ? 'Opera' : /Firefox\//.test(a) ? 'Firefox' : /Chrome\//.test(a) ? 'Chrome' : /Safari\//.test(a) ? 'Safari' : 'Navigateur'; return n + ' · ' + (/Windows/.test(a) ? 'Windows' : /Android/.test(a) ? 'Android' : /iPhone|iPad/.test(a) ? 'iPhone ou iPad' : /Mac OS/.test(a) ? 'Mac' : 'autre appareil'); };
 const switches = {
   systeme: () =>
     category(
@@ -73,8 +74,8 @@ const switches = {
           'Page de démarrage'
         )
       ) +
-        toggleKD('windows', 'Lancer avec Windows', 'Ouvrir KING DUCK au démarrage du PC.') +
-        toggleKD('reduire', 'Réduire à la fermeture', 'Garder KING DUCK près de l’horloge. Il se réduit aussi quand un jeu démarre.')
+        (E.K.web ? '' : toggleKD('windows', 'Lancer avec Windows', 'Ouvrir KING DUCK au démarrage du PC.') +
+        toggleKD('reduire', 'Réduire à la fermeture', 'Garder KING DUCK près de l’horloge. Il se réduit aussi quand un jeu démarre.'))
     ) +
     category(
       'Langue',
@@ -148,7 +149,7 @@ const switches = {
             ) +
             prefRow(
               'Appareils connectés',
-              'Les PC où ton compte est ouvert.',
+              'Les appareils où ton compte est ouvert.',
               arrowKD('appareils', 'Gérer')
             ) +
             prefRow(
@@ -283,14 +284,12 @@ const switches = {
         toggleKD('silenceJeu', 'Ne pas déranger en jeu', 'Ce réglage est partagé avec Notifications.')
     ),
   apropos: () =>
-    `<div class="about-brand"><img src="${root}identite/svg/logo-ligne-mono-blanc.svg" alt="KING DUCK"><span>King Duck Studios · Launcher PC</span></div>` +
+    `<div class="about-brand"><img src="${root}identite/svg/logo-ligne-mono-blanc.svg" alt="KING DUCK"><span>King Duck Studios · ${E.K.web ? 'Version web' : 'Launcher PC'}</span></div>` +
     category(
       '',
-      prefRow(
-        'Version ' + E.systeme.version,
-        'Développé par ITOW',
-        actionKD('version', icon('refresh', 17) + ' Vérifier les mises à jour')
-      ) +
+      (E.K.web
+        ? prefRow('KING DUCK sur le web', 'Développé par ITOW', '<a class="kd-sub" href="/">Voir la page de présentation</a>')
+        : prefRow('Version ' + E.systeme.version, 'Développé par ITOW', actionKD('version', icon('refresh', 17) + ' Vérifier les mises à jour'))) +
         prefRow('Licences', 'Polices et crédits du launcher.', arrowKD('licences', 'Consulter')) +
         prefRow(
           'Charte KING DUCK',
@@ -503,7 +502,7 @@ document.addEventListener('keydown', (e) => {
 async function manageDevices() {
   modalKD('Appareils connectés', '<p><span class="spinner"></span> Un instant…</p>'); const r = await appelKD('compte.sessions'); if (!dialog.open) return;
   if (!r.ok) return infoKD('Appareils connectés', r.texte);
-  modalKD('Appareils connectés', r.valeur.map((d) => `<div class="device">${icon('screen', 24)}<div><strong>${esc(d.appareil || 'PC')}</strong><small>${E.quand(d.vu_le)}</small></div>${d.ici ? '<span class="good">' + icon('ok', 17) + ' Cet appareil</span>' : actionKD('retirer-appareil', 'Déconnecter', 'kd-sub', 'data-device="' + esc(d.id) + '"')}</div>`).join('') + `<div class="pref-tail">${actionKD('deconnecter', 'Se déconnecter partout')}</div>`);
+  modalKD('Appareils connectés', r.valeur.map((d) => `<div class="device">${icon('screen', 24)}<div><strong>${esc(nomAppareil(d.appareil))}</strong><small>${E.quand(d.vu_le)}</small></div>${d.ici ? '<span class="good">' + icon('ok', 17) + ' Cet appareil</span>' : actionKD('retirer-appareil', 'Déconnecter', 'kd-sub', 'data-device="' + esc(d.id) + '"')}</div>`).join('') + `<div class="pref-tail">${actionKD('deconnecter', 'Se déconnecter partout')}</div>`);
 }
 async function exportExample() { dialog.close(); const r = await appelKD('compte.exporter'); if (!r.ok) notify(r.texte); else if (r.valeur) notify('Tes données sont enregistrées.'); }
 const formFieldKD = (k, title, type = 'text', value = '') =>

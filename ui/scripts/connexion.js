@@ -108,7 +108,7 @@ function fail(id, text) {
   $('#erreur').innerHTML = icon('warning', 17) + '<span>' + esc(text) + '</span>';
   f.focus();
 }
-const sansCompte = () => cfg.obligatoire && !state.horsligne ? '' : `<div class="test-line">${icon(cfg.obligatoire ? 'wifi' : 'info', 16)}<span>${cfg.obligatoire ? 'Pas de réseau.' : 'Les comptes ouvrent bientôt.'}</span>${command('invite', 'Continuer sans compte', 'inline-link')}</div>`;
+const sansCompte = () => cfg.obligatoire && !state.horsligne ? '' : `<div class="test-line">${icon(cfg.obligatoire ? 'wifi' : 'info', 16)}<span>${cfg.obligatoire ? 'Pas de réseau.' : 'Juste envie de regarder ?'}</span>${command('invite', 'Continuer sans compte', 'inline-link')}</div>`;
 function verify(modeToUse) { recoveryMode = false; mode = modeToUse; show('verification'); $('#code')?.focus(); }
 function entrer(guest = false) {
   motdepasse = ''; address = '';

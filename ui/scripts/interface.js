@@ -195,7 +195,7 @@ function shell() {
     </nav>
     <div class="tools">
      ${btn('chercher', icon('search') + '<span>Rechercher</span><kbd>Ctrl K</kbd>', 'global-search', label('Rechercher partout · Ctrl + K') + ' aria-haspopup="dialog"')}
-     ${ib('telechargements', 'download', 'Téléchargements') + ib('notifications', 'bell', 'Notifications')}
+     ${E.K.web ? btn('app-pc', icon('download', 19) + '<span>Installer sur PC</span>', 'app-pc', label('Installer le launcher KING DUCK')) : ib('telechargements', 'download', 'Téléchargements')}${ib('notifications', 'bell', 'Notifications')}
      <div class="user-area">
        ${btn('mon-compte', portrait(state.membre.avatar, offline() ? 'absent' : state.membre.statut), 'account-pic', label('Mon compte · ' + state.membre.pseudo) + ' aria-haspopup="dialog"')}
        <div>${btn('mon-compte', '<strong>' + esc(state.membre.pseudo) + '</strong>', 'profile-name', 'aria-haspopup="dialog"')}${btn('presence', state.membre.invite ? 'Sans compte' : offline() ? 'Hors ligne' : E.statuts[state.membre.statut], 'demo', 'aria-haspopup="dialog"')}</div>

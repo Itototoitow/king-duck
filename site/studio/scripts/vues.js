@@ -43,7 +43,7 @@ function chrome() {
     .join('')}</nav>
   <div class="bottom">${isOwner() ? `<a href="#settings" title="Paramètres" ${page === 'settings' ? 'aria-current="page"' : ''}>${ic('settings', 20)}<span>Paramètres</span></a>` : ''}
   <a href="/" title="Retour au site">${ic('arrow-left', 20)}<span>Retour au site</span></a>
-  <a href="/compte" title="Retour à mon compte">${ic('arrow-up-right', 20)}<span>Mon compte</span></a></div>`;
+  <a href="/launcher/" title="Retour à mon compte">${ic('arrow-up-right', 20)}<span>Mon compte</span></a></div>`;
   $('#top').innerHTML =
     `<div class="crumb">${ib('menu', 'panel-left', 'Afficher ou réduire le menu')}<span class="divider"></span><b>${txt(db.studio)}</b>${ic('chevron-right', 16)}<span>Administration</span></div>
  <div class="header-tools"><button class="quick" data-act="find" aria-label="Rechercher dans la console">${ic('search', 18)}<span>Rechercher…</span><kbd>Ctrl K</kbd></button>

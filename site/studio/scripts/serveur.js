@@ -10,8 +10,8 @@ const Serveur = (() => {
     non_connecte: () => ecran('Connecte-toi', 'L’espace staff est réservé à l’équipe de King Duck Studios.', undefined, 'Me connecter'),
     a2f_requise: () => ecran('Double authentification', 'Entre ton code pour ouvrir l’espace staff.', undefined, 'Continuer'),
     a2f_obligatoire: () => ecran('Vérifie que c’est toi', 'Avec un code par e-mail ou une application sur ton téléphone.', undefined, 'Continuer'),
-    pas_staff: () => ecran('Accès réservé', 'Ce compte ne fait pas partie du staff.', '/compte'),
-    compte_suspendu: () => ecran('Compte suspendu', 'Ce compte ne peut pas ouvrir l’espace staff.', '/compte'),
+    pas_staff: () => ecran('Accès réservé', 'Ce compte ne fait pas partie du staff.', '/launcher/'),
+    compte_suspendu: () => ecran('Compte suspendu', 'Ce compte ne peut pas ouvrir l’espace staff.', '/launcher/'),
   };
   async function appel(nom, args) {
     const { data, error } = await sb.rpc(nom, args); if (!error) return data;

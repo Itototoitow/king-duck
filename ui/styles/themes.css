@@ -23,7 +23,7 @@
 /* Chaque décor est un visuel autonome de 1254 × 1254 pixels. */
 .scenery,
 [data-scenery].sky {
-  background: var(--wallpaper, url(../images/baie.png)) center var(--horizon, 84%) / cover no-repeat;
+  background: var(--wallpaper, url(../images/baie.webp)) center var(--horizon, 84%) / cover no-repeat;
 }
 [data-scenery='aurore'] {
   --wallpaper: url(../images/aurore.webp);
