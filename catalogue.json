@@ -1,7 +1,7 @@
 {
- "numero": 2,
+ "numero": 3,
  "launcher": {
-  "pret": false
+  "pret": true
  },
  "jeux": [
   {
@@ -10,7 +10,7 @@
    "auteur": "King Duck Studios",
    "genre": "Horreur",
    "mode": "Solo",
-   "version": "1.0.3",
+   "version": "1.0.4",
    "sortie": "1er janvier 2027",
    "sortieLe": "2027-01-01T00:00:00+01:00",
    "taille": "Environ 1 Go",
@@ -43,7 +43,13 @@
      "texte": "Il mesure 3,57 m, alors il doit se plier pour te suivre. La prochaine version refait aussi les portes de l’hôtel, les boss et les menus."
     }
    ],
-   "fichier": null,
+   "fichier": {
+    "url": "https://github.com/Itototoitow/king-duck/releases/download/v0.9.1/Hotel_Minuit_1.0.4.zip",
+    "sha256": "de4c18e6d320f3361b0907373f4430977cb78f2b89323810dc401f776db6e188",
+    "taille": 1032597630,
+    "tailleInstalle": 1384238087,
+    "exe": "Hotel_Minuit.exe"
+   },
    "beta": [
     "c8134144e3e51c371765e416d96c29f386d75ee6708b6d4a9eeb032a034e5af2"
    ]
