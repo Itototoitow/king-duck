@@ -1,0 +1,18 @@
+{
+ "numero": 1,
+ "jeux": [
+  {
+   "id": "minuit", "titre": "Hôtel Minuit", "auteur": "King Duck Studios", "genre": "Horreur", "mode": "Solo", "version": "1.0.2",
+   "sortie": "1er janvier 2027", "sortieLe": "2027-01-01T00:00:00+01:00", "taille": "Environ 1 Go", "visuel": "hotel", "photos": ["couloir", "reception", "hall", "ascenseur"],
+   "phrase": "On recrute. Horaires fixes, logé sur place, CDI garanti.",
+   "description": "31 octobre 1974. C’est ta première nuit de gardien à l’Hôtel Minuit. À minuit, l’horloge s’arrête, les portes disparaissent et les meubles te regardent. Retrouve les clés, cache-toi du Concierge et découvre pourquoi il est toujours minuit.",
+   "avertissement": "Jeu d’horreur : sursauts, lumières clignotantes et maladie d’un enfant évoquée.",
+   "langues": "Français", "commandes": "Clavier et souris", "materiel": "Windows 10 ou 11 64 bits · i5-14400F · 16 Go de mémoire · RTX 4060",
+   "actus": [
+    { "type": "Sortie", "titre": "L’Hôtel Minuit ouvre le 1er janvier 2027", "date": "25 déc.", "image": "hotel", "texte": "L’Hôtel Minuit cherche son gardien de nuit. Le jeu sera gratuit et s’installera directement depuis KING DUCK." },
+    { "type": "Carnet de développement", "titre": "Le Concierge a appris à passer les portes", "date": "25 déc.", "image": "couloir", "texte": "Il mesure 3,57 m, alors il doit se plier pour te suivre. La prochaine version refait aussi les portes de l’hôtel, les boss et les menus." }
+   ],
+   "fichier": null
+  }
+ ]
+}

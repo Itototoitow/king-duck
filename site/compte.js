@@ -1,0 +1,1 @@
+const j=Math.ceil((Date.parse('2027-01-01T00:00:00+01:00')-Date.now())/864e5),r=document.getElementById('reste');if(j>1)r.textContent='Dans '+j+' jours, sur PC Windows';else if(j===1)r.textContent='C’est demain, sur PC Windows';

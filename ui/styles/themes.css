@@ -1,0 +1,515 @@
+/* Préférences partagées par tous les écrans. */
+:root {
+  font-size: calc(clamp(16px, 1vw, 22px) * var(--font-scale, 1));
+}
+.tools .settings {
+  display: inline-flex;
+  color: var(--muted);
+}
+.tools .settings:hover,
+.tools .settings[aria-current] {
+  background: #2c2d34;
+  color: white;
+}
+.tools .settings svg {
+  transition: transform 0.28s;
+}
+.tools .settings:hover svg {
+  transform: rotate(30deg);
+}
+.adjust-notices {
+  margin-top: 22px;
+}
+/* Chaque décor est un visuel autonome de 1254 × 1254 pixels. */
+.scenery,
+[data-scenery].sky {
+  background: var(--wallpaper, url(../images/baie.png)) center var(--horizon, 84%) / cover no-repeat;
+}
+[data-scenery='aurore'] {
+  --wallpaper: url(../images/aurore.webp);
+  --horizon: 88%;
+}
+[data-scenery='nuages'] {
+  --wallpaper: url(../images/nuages.webp);
+  --horizon: 85.5%;
+}
+[data-scenery='neons'] {
+  --wallpaper: url(../images/neons.webp);
+}
+[data-scenery='espace'] {
+  --wallpaper: url(../images/espace.webp);
+}
+[data-scenery='aurore'] .roof,
+[data-current='aurore'] .preview-king {
+  bottom: 10.7%;
+}
+[data-scenery='nuages'] .roof,
+[data-current='nuages'] .preview-king {
+  bottom: 13.2%;
+}
+[data-decor='espace'] .wordmark {
+  filter: drop-shadow(0 3px 8px #000);
+}
+.large-type .global-search kbd {
+  display: none;
+}
+.large-type #rail {
+  gap: 2.5vw;
+}
+.large-type nav {
+  gap: 1.55vw;
+}
+.large-type .friends-controls {
+  flex-wrap: wrap;
+}
+.large-type .settings-nav {
+  position: static;
+}
+html.compact-grid .library-page .cards:not(.rows):not(.five) {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(147px, 13vw, 327px), 1fr));
+  gap: 1.25rem;
+}
+.compact-grid .library-page .rows .cover {
+  width: clamp(76px, 7vw, 175px);
+}
+.compact-grid .library-page .rows .game-card {
+  padding: 7px 14px;
+}
+.compact-grid .library-page .cards.five {
+  gap: 12px;
+}
+.compact-grid .library-page .cards.five .game-card.tile > .cover {
+  height: clamp(105px, 16.3vh, 225px);
+}
+.compact-grid .library-page .cards.five {
+  grid-template-rows: repeat(2, minmax(182px, auto));
+}
+.compact-grid .library-page .solo {
+  min-height: 36vh;
+}
+.compact-grid .library-page .solo-info {
+  padding-block: 14px;
+}
+@media (max-width: 1210px) {
+  #rail {
+    gap: 2.5vw;
+  }
+  .tools {
+    gap: 4px;
+  }
+  nav {
+    gap: 2vw;
+  }
+  .settings {
+    flex: none;
+  }
+  .global-search {
+    margin-right: 0;
+  }
+}
+@media (max-width: 1120px) {
+  .global-search span {
+    display: none;
+  }
+  .large-type .nav-extra {
+    display: none;
+  }
+}
+@media (max-width: 835px) {
+  .global-search {
+    padding: 6px;
+  }
+  .user-area {
+    padding-left: 7px;
+    margin-left: 2px;
+  }
+  .tools [data-action='telechargements'] {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  .user-area > div {
+    display: none;
+  }
+  .tools [data-action='notifications'] {
+    display: none;
+  }
+}
+@media (max-width: 830px) {
+  [data-scenery].sky {
+    background-size: cover;
+    background-position: center 55%;
+    height: 100cqw;
+    top: 50%;
+  }
+  .sky .roof,
+  .sky .wordmark {
+    position: fixed;
+  }
+  .sky .wordmark {
+    top: calc(50% - 3.2cqh);
+  }
+  .sky .roof {
+    height: 85cqh;
+    top: calc(50% - 42cqh);
+  }
+}
+@media (max-width: 490px) {
+  .tools .settings {
+    width: 28px;
+  }
+  .tools .global-search {
+    min-width: 28px;
+  }
+  .tools .profile-name {
+    display: none;
+  }
+  .tools .user-area {
+    padding-inline: 1px;
+  }
+  .tools .account-pic {
+    --size: 28px;
+  }
+  .tools {
+    gap: 1px;
+  }
+  nav a {
+    width: 30px;
+  }
+}
+
+/* Tons clairs. Chaque illustration de jeu conserve le contraste d’origine. */
+html[data-theme='clair'] {
+  color-scheme: light;
+  --bg: #f4f5f8;
+  --rail: white;
+  --panel: #fff;
+  --line: #cdd0d9;
+  --muted: #565b68;
+  --paper: #171821;
+  --lime: #237533;
+  --light-control: #e6e8ee;
+}
+html[data-theme='clair']
+  :is(#rail, .self-card, .rows .game-card, .solo, .friends-controls, .section-title) {
+  border-color: #d6d7e0;
+}
+html[data-theme='clair']
+  :is(
+    nav a,
+    .nav-extra,
+    .tools .square,
+    .global-search,
+    .activity-item small,
+    .item-info .muted,
+    .card-title > span,
+    .friends-page .square,
+    .library-page .square,
+    .playtime,
+    .solo-info .meta,
+    .settings,
+    .text-muted,
+    .link
+  ) {
+  color: var(--muted);
+}
+html[data-theme='clair']
+  :is(
+    .settings:not(:disabled):hover,
+    .settings[aria-current],
+    nav a:hover,
+    nav a[aria-current],
+    nav button:not(:disabled):hover,
+    .tab:hover,
+    .tab[aria-pressed='true'],
+    .news-item:hover strong,
+    .link:hover,
+    .solo a:hover,
+    .filter-tools .view [aria-pressed='true']
+  ) {
+  color: var(--paper);
+}
+html[data-theme='clair']
+  :is(
+    .global-search,
+    .square,
+    .demo:not(.tools .demo),
+    .secondary,
+    .search,
+    .sort,
+    .find-friends,
+    .sold,
+    .soon,
+    .chips,
+    .warning,
+    .offline-banner,
+    .muted-icon,
+    .medal:not(.earned) > span,
+    .short-btn,
+    .omni,
+    .manual-copy,
+    .invite-notice,
+    .demo-choices .menu-item
+  ) {
+  background: var(--light-control);
+  color: var(--paper);
+  border-color: #d4d7de;
+}
+html[data-theme='clair']
+  :is(
+    .menu-item:hover,
+    .global-search:hover,
+    .square:hover,
+    .square[aria-pressed='true'],
+    .square.settings[aria-current],
+    .short-btn:hover,
+    .secondary:hover,
+    .view [aria-pressed='true'],
+    .filter-tools .sort:hover,
+    .member-modal .menu-item[aria-pressed='true'],
+    .rows .game-card:hover,
+    .demo-choices .menu-item:hover
+  ) {
+  background: #d7dae3;
+  color: #151523;
+}
+html[data-theme='clair'] .view {
+  background: transparent;
+}
+html[data-theme='clair'] :is(.self-card, .solo, dialog) {
+  background: var(--panel);
+  color: var(--paper);
+  border-color: #d9dce6;
+}
+html[data-theme='clair'] .me-preview :is(.portrait, .presence) {
+  box-shadow: 0 0 0 4px white;
+}
+html[data-theme='clair'] .settings-saving svg,
+html[data-theme='clair'] .good svg {
+  color: #237533;
+}
+html[data-theme='clair'] .presence.dispo,
+html[data-theme='clair'] .presence.jeu {
+  background: #31853c;
+}
+html[data-theme='clair'] .presence.absent:after {
+  background: white;
+}
+html[data-theme='clair']
+  :is(
+    .friend-row,
+    .about dl > div,
+    .user-area,
+    .activity-item + .activity-item,
+    .detail-controls,
+    .device,
+    .shortcut
+  ) {
+  border-color: var(--line);
+}
+html[data-theme='clair']
+  :is(
+    .finder .short-btn,
+    .finder .friend-ops .square,
+    .mini-row .square,
+    .mini-row [data-action='accepter']
+  ) {
+  background: #edeff5;
+  color: var(--paper);
+}
+html[data-theme='clair']
+  :is(.find-friends input, .search input, .omni input, .about dd, .details-grid p, dialog p) {
+  color: var(--paper);
+}
+html[data-theme='clair'] :is(.find-friends input, .search input, .omni input)::placeholder {
+  color: var(--muted);
+}
+html[data-theme='clair'] :is(.find-friends, .omni, .search):focus-within {
+  border-color: var(--paper);
+}
+html[data-theme='clair']
+  :is(
+    kbd,
+    .linked,
+    .code-tip,
+    .identity-provider,
+    dialog form input:not([type='checkbox']),
+    dialog select,
+    .member-modal textarea
+  ) {
+  background: #f4f5f8;
+  color: #242531;
+  border-color: #cdd1da;
+}
+html[data-theme='clair'] .feature,
+html[data-theme='clair'] .cards.five .game-card:first-child,
+html[data-theme='clair'] .quick.discrete {
+  color: #fff;
+  --paper: #fff;
+  --lime: #96f95c;
+  --muted: #dddfe8;
+}
+html[data-theme='clair'] .feature {
+  --bg: #101114;
+}
+html[data-theme='clair'] :is(.feature, .cards.five .game-card:first-child) .square {
+  color: white;
+  background: #20212aca;
+  border: 1px solid #ffffff34;
+}
+html[data-theme='clair'] .library-page .cards .game-card.tile [data-action='favori'] {
+  background: #14151bdb;
+  color: white;
+}
+html[data-theme='clair'] .about .warning,
+html[data-theme='clair'] .details-grid .warning {
+  background: #f3e8d2;
+  color: #583b0e;
+}
+html[data-theme='clair'] :is(.about-brand, .account-strip, .kd-wall) {
+  color: white;
+}
+html[data-theme='clair'] .person-name svg {
+  color: #875706;
+}
+html[data-theme='clair'] .friends-controls .tab span {
+  background: #e2e4ed;
+  color: #343641;
+}
+html[data-theme='clair'] .friends-controls .tab .attention {
+  background: #f5e1b4;
+  color: #694708;
+}
+html[data-theme='clair'] #annonce {
+  background: #181920;
+  color: #fff;
+}
+html[data-theme='clair'] :focus-visible {
+  outline-color: #152038;
+  box-shadow: 0 0 0 5px white;
+}
+html[data-theme='clair'] .calme .feature :focus-visible,
+html[data-theme='clair'] .feature :focus-visible {
+  outline-color: white;
+  box-shadow: 0 0 0 6px #101015;
+}
+html[data-theme='clair'] body[data-page='connexion'] {
+  --bg: #f7f8fa;
+  color: var(--paper);
+}
+html[data-theme='clair'] .gateway :is(.subtitle, .forgot, .test-line, footer, .resend, .policies, .entry) {
+  color: var(--muted);
+}
+html[data-theme='clair'] .gateway :is(.entry, #code) {
+  background: white;
+  color: var(--paper);
+  border-color: #b9bdc9;
+}
+html[data-theme='clair'] .gateway .entry :is(input, .square) {
+  color: var(--paper);
+  background: transparent;
+}
+html[data-theme='clair'] .gateway :is(.entry input::placeholder, #code::placeholder) {
+  color: #676b78;
+}
+html[data-theme='clair'] .gateway .entry input::placeholder,
+html[data-theme='clair'] .gateway #code::placeholder {
+  color: #676b78;
+}
+html[data-theme='clair']
+  .gateway
+  :is(.choice, .choice:has(:checked), .subtitle strong, .subtitle b, .code-tip b, .divide) {
+  color: var(--paper);
+}
+html[data-theme='clair'] .gateway .entry:focus-within {
+  border-color: #161721;
+}
+html[data-theme='clair'] .entry input:focus-visible,
+html[data-theme='clair'] .find-friends input:focus-visible,
+html[data-theme='clair'] .search-pref input:focus-visible,
+html[data-theme='clair'] .omni input:focus-visible {
+  box-shadow: none;
+  outline: 0;
+}
+html[data-theme='clair'] .gateway .entry:has([aria-invalid='true']) {
+  border-color: #a02421;
+}
+/* Lisibilité et navigation clavier */
+html.keyboard body :focus-visible:not(#pref-title):not(main) {
+  outline: 3px solid #fcfbf2 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #14141e !important;
+  z-index: 5;
+}
+html.keyboard body .switch input:focus-visible + span {
+  outline: 4px solid var(--paper);
+  outline-offset: 4px;
+}
+html.keyboard body .choice:has(:focus-visible) {
+  outline: 3px solid var(--paper);
+}
+html.strong-contrast[data-theme='sombre'] {
+  --bg: #050608;
+  --rail: #050608;
+  --line: #a9acb8;
+  --muted: #f0f1f7;
+  --paper: #fff;
+}
+html.strong-contrast[data-theme='clair'] {
+  --bg: white;
+  --line: #4e5056;
+  --muted: #21222a;
+  --paper: #090912;
+}
+html.strong-contrast body[data-page='parametres'] {
+  --faint: var(--muted);
+  --border-soft: var(--line);
+}
+html.strong-contrast
+  :is(
+    .secondary,
+    .kd-sub,
+    .pref-drop,
+    .segments,
+    .exit-prefs,
+    .omni,
+    .entry,
+    .search,
+    .find-friends,
+    .global-search,
+    .switch span,
+    .search-pref,
+    .short-btn,
+    .view,
+    .menu-item,
+    .provider
+  ) {
+  border: 1px solid var(--muted);
+}
+html.strong-contrast
+  :is(
+    nav a,
+    .nav-extra,
+    .tools .square,
+    .link,
+    .demo,
+    .test-line,
+    .subtitle,
+    .forgot,
+    .friend-row small,
+    .about dd
+  ) {
+  color: var(--muted);
+}
+html.strong-contrast .settings-tabs a[aria-current] {
+  outline: 1px solid var(--paper);
+}
+html.strong-contrast .primary {
+  border: 2px solid #121217;
+  box-shadow: 0 0 0 1px var(--paper);
+}
+
+html[data-theme='clair'] .change-presence,
+html[data-theme='clair'] .change-presence:hover {
+  color: var(--paper);
+}

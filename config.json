@@ -1,0 +1,15 @@
+{
+ "serveur": {
+  "url": "https://ftbuxbcqbagizukgcqvl.supabase.co",
+  "cle": "sb_publishable_BZQ9SCtd6SwRFsbUNZWS-Q_RHTGGpxd"
+ },
+ "catalogue": "https://raw.githubusercontent.com/Itototoitow/king-duck/main/catalogue.json",
+ "hotes": [
+  "github.com",
+  "objects.githubusercontent.com",
+  "release-assets.githubusercontent.com",
+  "raw.githubusercontent.com"
+ ],
+ "liens": [],
+ "sansCompte": true
+}

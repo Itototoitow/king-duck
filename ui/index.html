@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connexion · KING DUCK</title>
+    <link rel="icon" href="identite/KING_DUCK.ico" />
+    <link rel="stylesheet" href="styles/interface.css" />
+    <link rel="stylesheet" href="styles/membres.css" />
+    <link rel="stylesheet" href="styles/connexion.css" />
+    <link rel="stylesheet" href="styles/themes.css" />
+    <script defer src="donnees/donnees.js"></script>
+    <script defer src="scripts/icones.js"></script>
+    <script defer src="scripts/pont.js"></script>
+    <script defer src="scripts/interface.js"></script>
+    <script defer src="scripts/preferences.js"></script>
+    <script defer src="scripts/langue.js"></script>
+    <script defer src="scripts/fournisseurs.js"></script>
+    <link rel="stylesheet" href="styles/a2f.css" />
+    <script defer src="scripts/a2f.js"></script>
+    <script defer src="scripts/connexion.js"></script>
+    <link rel="stylesheet" href="styles/moteur.css" />
+  </head>
+  <body data-page="connexion">
+    <a class="skip" href="#contenu">Aller au formulaire</a>
+    <div class="opening">
+      <aside class="bay" aria-label="KING DUCK">
+        <div class="sky">
+          <img class="wordmark" src="identite/svg/logo-ligne-mono-blanc.svg" alt="KING DUCK" />
+          <span class="star-trail"></span>
+          <div class="roof"><img class="king" src="identite/svg/canard.svg" alt="" /></div>
+        </div>
+        <button
+          type="button"
+          class="motion"
+          data-action="animations"
+          aria-label="Réduire les animations"
+        ></button>
+      </aside>
+      <section class="gateway">
+        <main id="contenu" tabindex="-1"></main>
+        <footer>
+          <button data-action="charte" type="button">Charte</button><span>·</span
+          ><button data-action="confidentialite" type="button">Confidentialité</button>
+        </footer>
+      </section>
+    </div>
+    <dialog id="dialogue" aria-labelledby="titre-dialogue"></dialog>
+    <div id="annonce" role="status" aria-live="polite"></div>
+
+  </body>
+</html>

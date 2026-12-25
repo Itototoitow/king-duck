@@ -1,0 +1,24 @@
+@font-face{font-family:Titre;src:url(/polices/SpaceGrotesk_700Bold.ttf);font-display:swap;font-weight:700}
+@font-face{font-family:Texte;src:url(/polices/DMSans_400Regular.ttf);font-display:swap;font-weight:400}
+@font-face{font-family:Texte;src:url(/polices/DMSans_700Bold.ttf);font-display:swap;font-weight:700}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0f1016;color:#f4f2f7;font:400 18px/1.6 Texte,system-ui,sans-serif}
+h1,h2,h3{font-family:Titre,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}a{color:inherit}img,video{max-width:100%;height:auto;display:block}
+.dans{width:min(1160px,100% - 40px);margin:auto}
+.tete{position:absolute;z-index:3;left:0;right:0;top:0;padding:26px 0}.tete .dans{display:flex;justify-content:space-between;align-items:center;gap:20px}.tete img{height:34px}.tete nav{display:flex;gap:26px;font-weight:700;font-size:16px}.tete a{text-decoration:none}.tete nav a:hover{text-decoration:underline}
+.ciel{position:relative;min-height:min(860px,100svh);background:#1a0a35 url(/img/baie.webp) center 62%/cover;display:flex;align-items:center;overflow:hidden}
+.ciel:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,8,32,.86) 0,rgba(15,8,32,.55) 45%,rgba(15,8,32,0) 72%),linear-gradient(0deg,#0f1016 0,rgba(15,16,22,0) 26%)}
+.ciel .dans{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:120px 0 90px}
+.ciel h1{font-size:clamp(42px,6.2vw,82px);letter-spacing:-.03em}.ciel p{font-size:21px;max-width:33em;margin:22px 0 30px;color:#eee6f7}
+.roi{justify-self:center;width:min(390px,80%);filter:drop-shadow(0 26px 34px rgba(0,0,0,.45));animation:souffle 4.5s ease-in-out infinite;transform-origin:50% 100%}@keyframes souffle{50%{transform:scale(1.012,.985)}}
+.etat{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}.bouton{background:#ff3d97;color:#1a0511;font:700 19px Titre,sans-serif;border-radius:12px;padding:17px 26px;text-decoration:none;display:inline-block}.bouton[aria-disabled]{background:#82ff32;cursor:default}.date b{display:block;font-size:19px}.date span{color:#d9cfe6;font-size:16px}
+section.bloc{padding:96px 0}.bloc h2{font-size:clamp(32px,4.4vw,52px);letter-spacing:-.02em}.bloc .intro{max-width:36em;color:#c9c4d3;margin:16px 0 44px;font-size:19px}
+.ecran{border-radius:14px;border:1px solid #2b2c38;box-shadow:0 40px 90px -30px rgba(255,61,151,.28);width:100%}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:46px}.trio h3{font-size:23px;margin:18px 0 8px}.trio p{margin:0;color:#c9c4d3}.trio img{border-radius:10px;border:1px solid #2b2c38}
+.hotel{background:#120d0c}.hotel h2 small{display:block;font:700 16px Texte;color:#ffb27a;margin-bottom:14px}.hotel video{width:100%;border-radius:14px;background:#000;aspect-ratio:16/9}
+.hotel .cote{display:grid;grid-template-columns:.8fr 1.2fr;gap:54px;align-items:center}.hotel p{color:#dccfc6}.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}.photos img{border-radius:10px}
+.attention{border-left:4px solid #ffb27a;padding-left:16px;font-size:16px}
+footer{padding:46px 0;border-top:1px solid #24252f;color:#a9a4b5;font-size:16px}footer .dans{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer nav{display:flex;gap:22px}
+.page{padding:140px 0 80px;max-width:760px}.page h1{font-size:46px}.page h2{font-size:25px;margin:38px 0 8px}.page p,.page li{color:#d2cddb}
+:focus-visible{outline:3px solid #82ff32;outline-offset:3px;border-radius:4px}
+@media(max-width:860px){body{font-size:17px}.ciel .dans{grid-template-columns:1fr;padding:110px 0 60px}.ciel:before{background:linear-gradient(0deg,#0f1016 0,rgba(15,8,32,.62) 30%,rgba(15,8,32,.6))}.roi{width:210px;order:-1;justify-self:start}.trio,.hotel .cote{grid-template-columns:1fr}.photos{grid-template-columns:1fr 1fr}section.bloc{padding:66px 0}.tete nav a:first-child{display:none}.ciel p{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
