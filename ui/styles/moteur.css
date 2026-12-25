@@ -28,3 +28,8 @@
 #kd-barre button { flex: none; display: inline-flex; align-items: center; gap: 9px; min-width: 0; width: auto; }
 body.avec-barre { padding-bottom: 92px; }
 body.immersif #kd-barre { display: none; }
+
+/* Badges des jeux */
+.compte-badges { color: var(--muted, #b3b4c0); font-weight: 600; }
+.achievements.nombreux { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); max-width: none; }
+dialog .achievements { margin: 6px 0 18px; max-height: 46vh; overflow: auto; text-align: left; }

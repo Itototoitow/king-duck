@@ -21,8 +21,12 @@ function testActions(g) {
   if (hasMember() && r?.tests?.includes(g.id)) return btn('test-retour', 'Envoyer un retour', 'text-action', gid(g));
   return status(g) === 'bientot' ? btn('code-beta', 'J’ai un code bêta', 'text-action', gid(g)) : '';
 }
+const badgeVu = (b) => (b.acquis || !b.secret ? b : { ...b, nom: 'Badge secret', detail: 'À découvrir en jouant.' });
+const medaille = (b) => `<div class="medal ${b.acquis ? 'earned' : ''}"><span>${icon(b.acquis ? b.icone : 'lock', 22)}</span><div><strong>${esc(badgeVu(b).nom)}</strong><small>${esc(badgeVu(b).detail)}</small></div></div>`;
 function badges(g) {
-  return `<div class="achievements">${g.badges.map((b) => `<div class="medal ${hasPlayed(g) && b.acquis ? 'earned' : ''}"><span>${icon(hasPlayed(g) && b.acquis ? b.icone : 'lock', 22)}</span><div><strong>${b.nom}</strong><small>${hasPlayed(g) && b.acquis ? 'Obtenu' : b.detail}</small></div></div>`).join('')}</div>`;
+  const l = [...g.badges].sort((a, b) => b.acquis - a.acquis || (a.acquis ? b.rang - a.rang : 0));
+  const caches = l.filter((b) => b.secret && !b.acquis).length, vus = l.filter((b) => !b.secret || b.acquis);
+  return `<div class="achievements ${l.length > 4 ? 'nombreux' : ''}">${vus.map(medaille).join('')}${caches ? `<div class="medal"><span>${icon('lock', 22)}</span><div><strong>${caches > 1 ? caches + ' badges secrets' : 'Un badge secret'}</strong><small>À découvrir en jouant.</small></div></div>` : ''}</div>`;
 }
 function filterTools() {
   return `<div class="filter-tools">
@@ -133,7 +137,8 @@ function about(g) {
 function home() {
   const g = current(),
     h = E.jeux[0],
-    badge = h.badges[0];
+    gagnes = h.badges.filter((b) => b.acquis).sort((a, b) => b.rang - a.rang),
+    badge = gagnes[0] || badgeVu(h.badges.find((b) => !b.secret) || h.badges[0]);
   return `<section class="feature home-hero" data-game="${g.id}">
     ${artFrame(g.visuel)}
     <div class="feature-inner">
@@ -148,8 +153,8 @@ function home() {
     <section class="activity-wrap"><div class="section-title"><h2>Mon activité</h2></div>
       <div class="activity">
        <div class="activity-lines">
-        <div class="activity-item"><span class="medallion">${icon(hasPlayed(h) ? badge.icone : 'award', 24)}</span>
-        <div><small>${hasPlayed(h) ? 'Dernier badge' : 'Badge à découvrir'}</small><strong>${badge.nom}</strong></div></div>
+        <div class="activity-item"><span class="medallion">${icon(gagnes.length ? badge.icone : 'award', 24)}</span>
+        <div><small>${gagnes.length ? 'Dernier badge' : 'Badge à découvrir'}</small><strong>${esc(badge.nom)}</strong></div></div>
         <a class="activity-item social-link" href="${href('amis')}"><span class="muted-icon">${icon('people', 23)}</span><div><small>Amis</small><strong>${onlineLabel()}</strong></div>${icon('next', 16)}</a>
        </div>
        <div class="royal" aria-hidden="true">${mascotte()}</div>
@@ -252,7 +257,7 @@ function game() {
      fromStore && g.avertissement
        ? `<h2>Avertissements</h2><p class="warning">${icon('warning')}${g.avertissement}</p>${btn('onglet', 'Configuration et détails ' + icon('next', 17), 'link', 'data-val="infos"')}`
        : g.badges.length
-         ? '<h2>Badges du jeu</h2>' + badges(g)
+         ? '<div class="section-title"><h2>Badges du jeu</h2>' + (g.badges.length > 1 ? `<span class="compte-badges">${g.badges.filter((b) => b.acquis).length} sur ${g.badges.length}</span>` : '') + '</div>' + badges(g)
          : '<h2>À propos</h2><p>' + g.description + '</p>'
    }</section></div>`;
   return `<section class="feature game-hero" data-game="${g.id}">

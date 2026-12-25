@@ -21,6 +21,7 @@ function evenement(t, v) {
   if (t === 'suspendu' || t === 'deconnecte') jeux.droits(null);
   if (t === 'installe') alerte(v.maj ? 'Mise à jour terminée' : 'Installation terminée', v.titre + ' est prêt.', 'installation');
   if (t === 'demande') alerte('Nouvelle demande d’ami', v.pseudo + ' veut t’ajouter.', 'demandes');
+  if (t === 'badges') { if (compte.reseau?.profil) compte.badgesJeu(v.id, v.liste).catch(() => {}); else for (const x of v.nouveaux) envoyer('badge', { badge: v.id + ':' + x }); return; }
   if (t === 'partie-lancee' && reglages.reduire !== false) win?.minimize();
   if (t === 'partie-lancee' || t === 'partie-finie') compte.synchroniser().catch(() => {});
   if (t === 'partie-finie') montrer();

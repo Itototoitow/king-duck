@@ -18,8 +18,21 @@ class Jeux {
     this.catalogue = this.valider(cache) && cache.numero >= embarque.numero ? cache : embarque;
   }
   valider(c) {
-    return !!c && Number.isInteger(c.numero) && Array.isArray(c.jeux) && c.jeux.length > 0 && c.jeux.every((j) => /^[a-z0-9-]{2,40}$/.test(j.id) && typeof j.titre === 'string' && typeof j.version === 'string' && (j.beta === undefined || (Array.isArray(j.beta) && j.beta.every((x) => /^[a-f0-9]{64}$/.test(x))))
+    return !!c && Number.isInteger(c.numero) && Array.isArray(c.jeux) && c.jeux.length > 0 && c.jeux.every((j) => /^[a-z0-9-]{2,40}$/.test(j.id) && typeof j.titre === 'string' && typeof j.version === 'string' && (j.badges === undefined || (Array.isArray(j.badges) && j.badges.length <= 100 && j.badges.every((b) => /^[a-z0-9-]{2,40}$/.test(b?.id) && typeof b.nom === 'string' && typeof b.detail === 'string'))) && (j.beta === undefined || (Array.isArray(j.beta) && j.beta.every((x) => /^[a-f0-9]{64}$/.test(x))))
       && (!j.fichier || (this.adresseSure(j.fichier.url) && /^[a-f0-9]{64}$/.test(j.fichier.sha256) && j.fichier.taille > 0 && typeof j.fichier.exe === 'string' && !path.isAbsolute(j.fichier.exe) && !j.fichier.exe.split(/[\\/]/).includes('..'))));
+  }
+  // Le jeu écrit ses badges gagnés dans ce fichier : {"version":1,"badges":["fin"]}. Rien n'est cru sur parole : taille, forme et liste connue.
+  fichierBadges(id) { return path.join(app.getPath('userData'), 'badges', id + '.json'); }
+  lireBadges(id) {
+    try {
+      const f = this.fichierBadges(id); if (fs.statSync(f).size > 20000) return []; const d = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
+      const connus = new Set((this.jeu(id).badges || []).map((b) => b.id)); return d.version === 1 && Array.isArray(d.badges) ? [...new Set(d.badges)].filter((x) => connus.has(x)) : [];
+    } catch { return []; }
+  }
+  releverBadges(id) {
+    const l = this.lireBadges(id), vus = lire('badges_vus.json', {}), nouveaux = l.filter((x) => !(vus[id] || []).includes(x));
+    if (nouveaux.length) { vus[id] = [...(vus[id] || []), ...nouveaux]; ecrire('badges_vus.json', vus); this.diffuser(); }
+    if (l.length) this.prevenir('badges', { id, liste: l, nouveaux });
   }
   adresseSure(u) {
     try { const x = new URL(u); return (x.protocol === 'https:' && conf.hotes.includes(x.hostname)) || (!app.isPackaged && x.hostname === '127.0.0.1'); } catch { return false; }
@@ -57,7 +70,7 @@ class Jeux {
     const etats = {}, suivi = {};
     for (const j of this.catalogue.jeux) {
       etats[j.id] = this.etat(j); const f = this.fiches[j.id], t = this.travaux[j.id], p = lire('parties.json', {})[j.id] || {};
-      suivi[j.id] = { secondes: p.secondes || 0, derniere: p.derniere || null, version: f?.version || null, dossier: f?.dossier || null, erreur: this.erreurs[j.id] || null,
+      suivi[j.id] = { badges: lire('badges_vus.json', {})[j.id] || [], secondes: p.secondes || 0, derniere: p.derniere || null, version: f?.version || null, dossier: f?.dossier || null, erreur: this.erreurs[j.id] || null,
         travail: t ? { phase: t.phase, fait: t.fait, total: t.total, vitesse: t.vitesse, pause: t.pause } : null };
     }
     return { etats, suivi };
@@ -172,12 +185,14 @@ class Jeux {
     const exe = this.exe(id); if (!fs.existsSync(exe)) { this.erreurs[id] = 'fichier_manquant'; this.diffuser(); throw new ErreurKD('fichier_manquant', 'Un fichier du jeu manque. Répare-le pour continuer.'); }
     const debut = Date.now(), e = (this.enJeu[id] = { pret: false, debut });
     this.diffuser();
-    const p = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore', shell: false }); e.proc = p;
+    const badges = this.fichierBadges(id); fs.mkdirSync(path.dirname(badges), { recursive: true });
+    const p = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore', shell: false, env: { ...process.env, KING_DUCK_BADGES: badges } }); e.proc = p;
+    fs.watchFile(badges, { interval: 2500 }, () => this.releverBadges(id));
     const fin = (code, err) => {
-      if (this.enJeu[id] !== e) return; delete this.enJeu[id]; const s = Math.round((Date.now() - debut) / 1000);
+      if (this.enJeu[id] !== e) return; delete this.enJeu[id]; fs.unwatchFile(badges); const s = Math.round((Date.now() - debut) / 1000);
       if (err || (code && s < 8)) { this.erreurs[id] = 'lancement'; this.diffuser(); this.prevenir('erreur', { id, titre: j.titre, texte: 'Le jeu n’a pas démarré. Répare-le, puis réessaie.' }); return; }
       const parties = lire('parties.json', {}), avant = parties[id]; parties[id] = { secondes: (avant?.secondes || 0) + s, derniere: new Date().toISOString() }; ecrire('parties.json', parties);
-      this.diffuser(); this.prevenir('partie-finie', { id, titre: j.titre, secondes: s, premiere: !avant });
+      this.releverBadges(id); this.diffuser(); this.prevenir('partie-finie', { id, titre: j.titre, secondes: s, premiere: !avant });
     };
     p.on('error', () => fin(1, true)); p.on('exit', (code) => fin(code)); p.unref();
     setTimeout(() => { if (this.enJeu[id] === e) { e.pret = true; delete this.erreurs[id]; this.diffuser(); this.prevenir('partie-lancee', { id }); } }, 1800);

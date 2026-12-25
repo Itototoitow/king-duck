@@ -1,5 +1,5 @@
 {
-  "name": "king-duck", "productName": "KING DUCK", "version": "0.9.3", "description": "KING DUCK, le launcher de King Duck Studios", "author": "King Duck Studios", "license": "UNLICENSED", "private": true, "main": "src/main.js",
+  "name": "king-duck", "productName": "KING DUCK", "version": "0.9.4", "description": "KING DUCK, le launcher de King Duck Studios", "author": "King Duck Studios", "license": "UNLICENSED", "private": true, "main": "src/main.js",
   "scripts": { "demarrer": "electron .", "fabriquer": "electron-builder --win nsis --x64 --publish never" },
   "dependencies": { "@supabase/supabase-js": "^2.121.0", "electron-updater": "^6.6.2", "yauzl": "^3.4.0" },
   "devDependencies": { "electron": "^45.8.2", "electron-builder": "^26.18.0" },

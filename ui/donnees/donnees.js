@@ -13,12 +13,14 @@ window.EXEMPLES = (() => {
     { id: 'cle', nom: 'Premier séjour', detail: 'Lancer Hôtel Minuit', icone: 'key', couleur: 'or', jeu: 'minuit' },
     { id: 'galaxie', nom: 'Explorateur', detail: 'Jouer à trois jeux', icone: 'star', couleur: 'bleu' },
   ];
+  // Les badges de chaque jeu viennent du catalogue. Leur identifiant complet est « jeu:badge ».
+  const tous = (k) => [...insignes, ...net(k.catalogue.jeux).flatMap((j) => (j.badges || []).map((b) => ({ icone: 'award', couleur: 'or', ...b, id: j.id + ':' + b.id, jeu: j.id })))];
   function jeux(k) {
     return net(k.catalogue.jeux).map((j) => {
       const l = k.suivi[j.id] || {}, s = k.reseau?.parties?.find((p) => p.jeu === j.id), sec = Math.max(l.secondes || 0, s?.secondes || 0), der = [l.derniere, s?.derniere].filter(Boolean).sort().pop();
-      const joue = !!der, mes = insignes.filter((b) => b.jeu === j.id);
+      const joue = !!der, mes = tous(k).filter((b) => b.jeu === j.id), gagnes = k.reseau?.profil ? k.reseau.badges || [] : [...(joue ? ['cle'] : []), ...(l.badges || []).map((x) => j.id + ':' + x)];
       return { prix: 0, ancienPrix: null, photos: [], phrase: j.description, ...j, actus: [...net(k.reseau?.actus || []).filter((a) => a.jeu === j.id).map((a) => ({ type: 'Annonce', titre: a.titre, texte: a.texte, image: 'hotel', date: new Date(a.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) })), ...(j.actus || [])], version: l.version || j.version, suivi: joue ? duree(sec) : '', derniere: joue ? quand(der) : '', travail: l.travail, erreur: l.erreur, dossier: l.dossier,
-        badges: mes.map((b) => ({ nom: b.nom, detail: b.detail, icone: b.icone, acquis: joue })) };
+        badges: mes.map((b) => ({ ...b, acquis: gagnes.includes(b.id), rang: gagnes.indexOf(b.id) })) };
     });
   }
   return {
@@ -44,7 +46,7 @@ window.EXEMPLES = (() => {
     interfaceDefaut: { langue: 'fr', demarrage: 'accueil', windows: false, reduire: true, theme: 'sombre', decor: 'baie', tailleTexte: 100, animations: true, compact: false, contraste: false, clavier: false, lecteur: false, reduit: false, raccourci: false, verifier: true, demandes: true, actu: true, badge: true, installation: true, silenceJeu: true, muet: false, volume: 40, sonsClic: false },
     decors: { baie: 'Baie au crépuscule', aurore: 'Aurore boréale', nuages: 'Îles célestes', neons: 'Nuit électrique', espace: 'Orbite rouge' },
     systeme: { version: K.version, polices: [['DM Sans', 'dm-sans-LICENCE.txt'], ['Space Grotesk', 'space-grotesk-LICENCE.txt'], ['Cormorant Garamond', 'cormorant-garamond-LICENCE.txt']] },
-    vitrine: { insignes, phrases: ['', 'Les jeux d’horreur, toujours dans le noir.', 'Une dernière partie, promis.', 'En quête de tous les secrets.', 'Ici pour les histoires et les beaux paysages.', 'Toujours partant pour un défi.', 'Collectionneur de badges.', 'Je joue à mon rythme.'] },
+    vitrine: { get insignes() { return tous(K); }, phrases: ['', 'Les jeux d’horreur, toujours dans le noir.', 'Une dernière partie, promis.', 'En quête de tous les secrets.', 'Ici pour les histoires et les beaux paysages.', 'Toujours partant pour un défi.', 'Collectionneur de badges.', 'Je joue à mon rythme.'] },
     a2f: { applications: [
       ['google', 'Google Authenticator', 'Dans Google Authenticator, touche « + » puis scanne ce QR code.'],
       ['microsoft', 'Microsoft Authenticator', 'Dans Microsoft Authenticator, touche « + », choisis « Autre compte » et scanne ce QR code.'],

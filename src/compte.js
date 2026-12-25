@@ -61,6 +61,7 @@ class Compte {
   async synchroniser() {
     if (!this.actif || !(await this.session())) return null;
     try {
+      await this.envoyerBadges();
       const r = await this.rpc('synchroniser', { p_jeu: this.jeuEnCours() });
       const u = (await this.sb.auth.getSession()).data.session?.user, f = (u?.factors || []).filter((x) => x.status === 'verified');
       if (r.profil) { r.email = u?.email || ''; r.fournisseur = u?.app_metadata?.provider || 'email'; r.a2f = f.length > 0; r.a2fNom = f[0]?.friendly_name || ''; const avant = this.reseau; this.reseau = r; ecrire('reseau.json', r); this.nouveautes(avant, r); }
@@ -70,6 +71,18 @@ class Compte {
     }
   }
   nouveautes(a, r) { if (!a || a.profil?.id !== r.profil.id) return; const vus = new Set(a.recu.map((x) => x.id)); for (const p of r.recu) if (!vus.has(p.id)) this.prevenir('demande', { pseudo: p.pseudo }); const deja = new Set(a.badges); for (const b of r.badges) if (!deja.has(b)) this.prevenir('badge', { badge: b }); }
+  // Badges gagnés en jeu : gardés sur le PC tant que le serveur ne les a pas reçus.
+  async badgesJeu(jeu, liste) {
+    const p = this.reseau?.profil; if (!p) return; const manque = liste.map((x) => jeu + ':' + x).filter((x) => !this.reseau.badges.includes(x)); if (!manque.length) return;
+    const a = lire('badges_attente.json', {}); a[p.id] = [...new Set([...(a[p.id] || []), ...manque])]; ecrire('badges_attente.json', a); await this.synchroniser().catch(() => {});
+  }
+  async envoyerBadges() {
+    const id = this.reseau?.profil?.id, a = lire('badges_attente.json', {}), l = id && a[id]; if (!l?.length) return;
+    const parJeu = {}; for (const x of l) { const [jeu, b] = x.split(':'); (parJeu[jeu] ||= []).push(b); }
+    try { for (const [jeu, b] of Object.entries(parJeu)) await this.rpc('gagner_badges', { p_jeu: jeu, p_badges: b }); }
+    catch (e) { if (e.code !== 'jeu_invalide') { if (['hors_ligne', 'compte_suspendu', 'non_connecte'].includes(e.code)) throw e; return; } }
+    const n = lire('badges_attente.json', {}); n[id] = (n[id] || []).filter((x) => !l.includes(x)); if (!n[id].length) delete n[id]; ecrire('badges_attente.json', n);
+  }
   passer(h) { if (this.horsligne !== h) { this.horsligne = h; this.prevenir('horsligne', h); } }
   oublier() { this.reseau = null; ecrire('reseau.json', null); }
   async suite() {
