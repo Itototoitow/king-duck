@@ -67,7 +67,7 @@ function forgotten() {
 function confirmEmail() {
   const two = mode === 'double', secours = two && recoveryMode;
   return `${backTo()}<h1>${secours ? 'Code de secours' : two ? 'Double authentification' : 'Vérifie ton e-mail'}</h1>
- <p class="subtitle">${secours ? 'Utilise un des codes gardés à l’activation. La double authentification sera ensuite désactivée, tu pourras la remettre avec ton nouveau téléphone.' : two ? 'Saisis le code à six chiffres de ton application d’authentification.' : 'Un code à six chiffres a été envoyé à <b>' + esc(address) + '</b>. Regarde aussi dans les courriers indésirables.'}</p>
+ <p class="subtitle">${secours ? 'Utilise un des codes gardés à l’activation. La double authentification sera ensuite désactivée, tu pourras la remettre avec ton nouveau téléphone.' : two ? 'Le code est dans ton application, par exemple Google Authenticator, sur ton téléphone. <b>Aucun e-mail n’est envoyé.</b>' : 'Un code à six chiffres a été envoyé à <b>' + esc(address) + '</b>. Regarde aussi dans les courriers indésirables.'}</p>
  <form id="verification" novalidate autocomplete="off"><label for="code">${secours ? 'Code de secours' : 'Code de vérification'}</label>
  <input id="code" name="code" type="text" inputmode="${secours ? 'text' : 'numeric'}" class="${secours ? 'backup-input' : ''}" autocomplete="off" spellcheck="false" maxlength="${secours ? 14 : 6}" required aria-describedby="erreur" placeholder="${secours ? 'XXXX-XXXX-XXXX' : '000000'}">
  ${feedback()}${continueButton('Vérifier le code')}</form>
