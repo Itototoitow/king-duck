@@ -57,7 +57,7 @@ function staffRow() {
     'King Duck Studios',
     e.etat === 'pending'
       ? prefRow('Invitation dans le staff', 'On te propose le rôle ' + esc(e.role) + '.', `<span class="kd-duo">${actionKD('staff-non', 'Refuser')} ${actionKD('staff-oui', 'Accepter')}</span>`)
-      : prefRow('Espace staff', esc(e.role) + (state.compteTest.double ? '' : ' · Active d’abord l’authentification à deux facteurs, juste en dessous.'), actionKD('staff-ouvrir', 'Ouvrir' + icon('next', 16)))
+      : prefRow('Espace staff', esc(e.role), actionKD('staff-ouvrir', 'Ouvrir' + icon('next', 16)))
   );
 }
 const switches = {

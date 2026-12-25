@@ -10,7 +10,7 @@ const TEXTES = {
   invalid_credentials: 'E-mail ou mot de passe incorrect.', otp_expired: 'Code incorrect ou expiré. Demande un nouveau code.', weak_password: 'Ce mot de passe est trop facile à deviner. Choisis-en un plus long.',
   same_password: 'Choisis un mot de passe différent de l’ancien.', user_already_exists: 'Cette adresse a déjà un compte. Connecte-toi.', email_exists: 'Cette adresse a déjà un compte. Connecte-toi.', over_email_send_rate_limit: 'Trop d’e-mails demandés. Réessaie un peu plus tard.',
   over_request_rate_limit: 'Trop d’essais. Attends quelques minutes.', email_address_invalid: 'Cette adresse e-mail n’est pas acceptée.', mfa_verification_failed: 'Code incorrect. Vérifie l’heure de ton téléphone et réessaie.', user_banned: 'Ce compte est suspendu.',
-  pseudo_pris: 'Ce pseudo est déjà pris.', pseudo_invalide: 'Ce pseudo n’est pas possible. Prends 3 à 20 caractères, avec une lettre et sans coordonnées.', trop_de_demandes: 'Doucement ! Attends un peu avant de réessayer.', secours: 'Code de secours incorrect ou déjà utilisé.', invitation_finie: 'Cette invitation n’est plus valable.',
+  pseudo_pris: 'Ce pseudo est déjà pris.', pseudo_invalide: 'Ce pseudo n’est pas possible. Prends 3 à 20 caractères, avec une lettre et sans coordonnées.', trop_de_demandes: 'Doucement ! Attends un peu avant de réessayer.', mdp_incorrect: 'Ton mot de passe actuel est incorrect.', secours: 'Code de secours incorrect ou déjà utilisé.', invitation_finie: 'Cette invitation n’est plus valable.',
 };
 /* Connexions rapides : un carré n'apparaît que si le service est vraiment activé. */
 const SERVICES = { discord: ['discord', 'Discord'], google: ['google', 'Google'], twitch: ['twitch', 'Twitch'], azure: ['microsoft', 'Microsoft'], github: ['github', 'GitHub'], apple: ['apple', 'Apple'] };
@@ -36,14 +36,17 @@ const ECRANS = {
   a2f: () => `<h1>Double authentification</h1><p>Entre le code de ton application, ou un code de secours.</p><form>${champ('code', 'Code', 'text', 'one-time-code', '', 'maxlength="20"')}${bouton('Valider')}</form><div class="sous"><button type="button" class="lien" data-sortir>Annuler</button></div>`,
   nouveau: () => `<h1>Nouveau mot de passe</h1><form>${champ('mdp', 'Mot de passe', 'password', 'new-password', '10 caractères minimum.', MDP)}${bouton('Enregistrer')}</form>`,
   profil: () => `<h1>Choisis ton pseudo</h1><form>${PSEUDO}${CASES}${bouton('Continuer')}</form><div class="sous"><button type="button" class="lien" data-sortir>Me déconnecter</button></div>`,
-  activer: () => `<h1>Double authentification</h1><p>${reseau?.equipe ? 'Elle est obligatoire pour ouvrir l’espace staff. ' : ''}Il te faut une application comme Google Authenticator sur ton téléphone.</p><div id="qr"><p>Préparation du code…</p></div><form>${champ('code', 'Code à 6 chiffres affiché dans l’application', 'text', 'one-time-code', '', 'inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"')}${bouton('Activer')}</form><div class="sous">${lien('espace', 'Plus tard')}</div>`,
+  activer: () => `<h1>Double authentification</h1><p>${reseau?.equipe ? 'C’est la façon la plus sûre d’ouvrir l’espace staff. ' : ''}Il te faut une application comme Google Authenticator sur ton téléphone.</p><div id="qr"><p>Préparation du code…</p></div><form>${champ('code', 'Code à 6 chiffres affiché dans l’application', 'text', 'one-time-code', '', 'inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"')}${bouton('Activer')}</form><div class="sous">${lien('espace', 'Plus tard')}</div>`,
   secours: () => `<h1>Tes codes de secours</h1><p>La double authentification est activée. Garde ces codes en lieu sûr : si tu perds ton téléphone, un seul suffit pour te reconnecter. <strong>Ils ne seront plus affichés.</strong></p><ol id="codes"></ol><div class="sous"><button type="button" class="bouton" data-codes>Télécharger les codes</button>${lien('espace', 'C’est noté')}</div>`,
-  espace: () => `<h1>Salut <span data-pseudo></span> !</h1><div id="messages"></div><div id="launcher-bloc"></div><div class="sous"><button type="button" class="lien" data-sortir>Me déconnecter</button></div>`,
+  verif: () => `<h1>Vérifie que c’est toi</h1><p>L’espace staff permet de bannir des gens, alors ton mot de passe ne suffit pas.</p><div class="pile"><button type="button" class="bouton" data-aller="codemail">Recevoir un code par e-mail</button><button type="button" class="bouton sombre" data-aller="activer">Utiliser une application sur mon téléphone</button></div><div class="sous">${lien('espace', 'Plus tard')}</div>`,
+  codemail: () => `<h1>Regarde tes e-mails</h1><p>On t’envoie un code à 6 chiffres à l’adresse de ton compte. Regarde aussi dans les spams.</p><form>${champ('code', 'Code', 'text', 'one-time-code', '', 'inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"')}${bouton('Ouvrir l’espace staff')}</form><div class="sous"><button type="button" class="lien" data-code-staff>Renvoyer le code</button>${lien('espace', 'Plus tard')}</div>`,
+  motdepasse: () => `<h1>Changer de mot de passe</h1><form>${champ('actuel', 'Mot de passe actuel', 'password', 'current-password')}${champ('mdp', 'Nouveau mot de passe', 'password', 'new-password', '10 caractères minimum.', MDP)}${bouton('Enregistrer')}</form><div class="sous">${lien('espace', 'Annuler')}</div>`,
+  espace: () => `<h1>Mon compte</h1><p>Salut <strong data-pseudo></strong> !</p><div id="messages"></div><div id="launcher-bloc"></div><h2>Paramètres</h2><div class="reglages" id="reglages"></div>`,
 };
 let ecran = '';
 function aller(nom) {
   ecran = nom; vue.innerHTML = ECRANS[nom](); if ($('[data-email]')) $('[data-email]').textContent = email; if (email && $('#email')) $('#email').value = email; if (pseudo && $('#pseudo')) $('#pseudo').value = pseudo;
-  if (nom === 'activer') preparer(); if (nom === 'espace') espace(); else if (nom !== 'inscription' || vientDeSeConnecter) $('input')?.focus();
+  if (nom === 'activer') preparer(); if (nom === 'codemail') envoyerCode(); if (nom === 'espace') espace(); else if (nom !== 'inscription' || vientDeSeConnecter) $('input')?.focus();
 }
 function erreur(t, info) { const p = $('.erreur'); if (p) { p.textContent = t; p.hidden = !t; p.setAttribute('role', info ? 'status' : 'alert'); } }
 async function verifierPseudo() { const r = ok(await sb.rpc('pseudo_libre', { p_pseudo: pseudo })); if (r === 'pris') refus('pseudo_pris'); if (r !== 'libre') refus('pseudo_invalide'); }
@@ -53,7 +56,7 @@ async function suite() {
   if (motif === 'recovery') return aller('nouveau');
   const r = ok(await sb.rpc('synchroniser', { p_jeu: null })); if (!r?.profil) return aller('profil'); pseudo = r.profil.pseudo; reseau = r; double = n.currentLevel === 'aal2';
   // Vers l'espace staff seulement si le serveur va vraiment l'ouvrir. Sinon on reste ici, sans boucle.
-  if (new URLSearchParams(location.search).get('suite') === 'studio' && r.equipe?.etat === 'active') { if (double) { location.replace('/studio'); return; } history.replaceState(null, '', '/compte'); return aller('activer'); }
+  if (new URLSearchParams(location.search).get('suite') === 'studio' && r.equipe?.etat === 'active') { if (r.equipe.ouvert) { location.replace('/studio'); return; } history.replaceState(null, '', '/compte'); return aller('verif'); }
   aller('espace');
 }
 const ENVOI = {
@@ -77,6 +80,12 @@ const ENVOI = {
     if (!facteur) refus('mfa_verification_failed'); ok(await sb.auth.mfa.challengeAndVerify({ factorId: facteur, code: v('code').replace(/\D/g, '') })); facteur = null; double = true; await sb.auth.refreshSession();
     const codes = ok(await sb.rpc('creer_secours')); aller('secours'); for (const c of codes) { const l = document.createElement('li'); l.textContent = c; $('#codes').append(l); }
   },
+  async codemail(v) { if (!ok(await sb.rpc('verifier_code_staff', { p_code: v('code') }))) refus('otp_expired'); location.href = '/studio'; },
+  async motdepasse(v) {
+    const u = (await sb.auth.getUser()).data.user, essai = supabase.createClient(sb.supabaseUrl, sb.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'kd-essai' } });
+    const { error } = await essai.auth.signInWithPassword({ email: u.email, password: v('actuel') }); if (error) refus(error.code === 'invalid_credentials' ? 'mdp_incorrect' : error.code); await essai.auth.signOut({ scope: 'local' });
+    ok(await sb.auth.updateUser({ password: v('mdp') })); await sb.auth.signOut({ scope: 'others' }).catch(() => {}); aller('espace'); info('Mot de passe changé. Tes autres appareils sont déconnectés.');
+  },
   async profil(v) { pseudo = v('pseudo').trim(); await verifierPseudo(); await creerProfil(); await suite(); },
 };
 vue.addEventListener('submit', async (ev) => {
@@ -89,7 +98,8 @@ document.addEventListener('click', async (ev) => {
   if (t.dataset.service) { t.disabled = true; const { error } = await sb.auth.signInWithOAuth({ provider: t.dataset.service, options: { redirectTo: location.origin + '/compte', ...(t.dataset.service === 'azure' ? { scopes: 'email' } : {}) } }); if (error) { t.disabled = false; erreur(dire(error)); } }
   if ('codes' in t.dataset) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['Codes de secours KING DUCK\r\nChaque code marche une seule fois.\r\n\r\n' + [...document.querySelectorAll('#codes li')].map((x) => x.textContent).join('\r\n')], { type: 'text/plain;charset=utf-8' })); a.download = 'KING_DUCK_codes_de_secours.txt'; a.click(); }
   if ('charte' in t.dataset) { ev.preventDefault(); $('#charte').showModal(); }
-  if ('sortir' in t.dataset) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); pseudo = ''; motif = 'signup'; aller('connexion'); }
+  if ('sortir' in t.dataset) sortir();
+  if ('codeStaff' in t.dataset) { t.disabled = true; await envoyerCode(); setTimeout(() => { t.disabled = false; }, 60000); }
   if ('renvoyer' in t.dataset) { t.disabled = true; const { error } = motif === 'recovery' ? await sb.auth.resetPasswordForEmail(email) : await sb.auth.resend({ type: 'signup', email }); erreur(error ? dire(error) : 'Nouveau code envoyé.', !error); setTimeout(() => { t.disabled = false; }, 60000); }
   if (t.id === 'installer-pc' || t.id === 'oui') { $('#installer').close(); memo.ecrire('kd-launcher', 'oui'); installer(); }
   if (t.id === 'non') { $('#installer').close(); memo.ecrire('kd-launcher', 'plus-tard'); }
@@ -103,20 +113,33 @@ async function preparer() {
     const z = $('#qr'); if (!z) return; z.textContent = ''; const i = document.createElement('img'), p = document.createElement('p'), c = document.createElement('code'); i.src = d.totp.qr_code; i.alt = 'QR code à scanner avec l’application'; i.width = i.height = 220; p.textContent = 'Scanne ce QR code dans l’application, ou tape cette clé : '; c.textContent = d.totp.secret; p.append(c); z.append(i, p);
   } catch (e) { const z = $('#qr'); if (z) z.textContent = ''; erreur(dire(e)); }
 }
+/* Code par e-mail pour ouvrir l'espace staff. Supabase l'envoie, le serveur le vérifie. */
+async function envoyerCode() { const { error } = await sb.auth.reauthenticate(); if (error) erreur(error.code === 'over_email_send_rate_limit' ? 'Un code vient déjà de partir. Regarde tes e-mails, ou attends une minute.' : dire(error)); else erreur('Code envoyé.', true); }
+const info = (t) => { const p = document.createElement('p'); p.className = 'info'; p.setAttribute('role', 'status'); p.textContent = t; $('#reglages')?.before(p); };
+/* Paramètres du compte. */
+async function reglages() {
+  const z = $('#reglages'); if (!z) return; const u = (await sb.auth.getSession()).data.session?.user; if (!u || !z.isConnected) return; const externe = u.app_metadata?.provider !== 'email', app = (u.factors || []).some((f) => f.status === 'verified') || double;
+  const ligne = (titre, texte, action, f) => { const d = document.createElement('div'), t = document.createElement('div'), b = document.createElement('strong'), p = document.createElement('span'); b.textContent = titre; p.textContent = texte; t.append(b, p); d.append(t); if (action) { const k = document.createElement('button'); k.type = 'button'; k.className = 'petit'; k.textContent = action; k.addEventListener('click', f); d.append(k); } z.append(d); };
+  z.textContent = '';
+  if (reseau?.equipe?.etat === 'active') ligne('Espace staff', reseau.equipe.role, 'Ouvrir', () => (reseau.equipe.ouvert ? (location.href = '/studio') : aller('verif')));
+  ligne('Adresse e-mail', u.email || '');
+  if (!externe) ligne('Mot de passe', 'Réservé à ton compte KING DUCK.', 'Modifier', () => aller('motdepasse'));
+  ligne('Double authentification', app ? 'Activée. Pour la gérer, ouvre Paramètres dans le launcher.' : 'Protège ton compte avec une application sur ton téléphone.', app ? '' : 'Configurer', () => aller('activer'));
+  ligne('Déconnexion', 'Sur cet appareil seulement.', 'Me déconnecter', sortir);
+}
+async function sortir() { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); pseudo = ''; reseau = null; double = false; motif = 'signup'; aller('connexion'); }
 /* Messages du studio : staff, invitations et avertissements. Tout le texte variable passe par textContent. */
 function messages() {
   const z = $('#messages'); if (!z || !reseau) return; z.textContent = '';
   const bloc = (titre, texte, actions) => { const d = document.createElement('div'); d.className = 'message'; const h = document.createElement('h2'), p = document.createElement('p'), a = document.createElement('div'); h.textContent = titre; p.textContent = texte; a.className = 'choix'; for (const [t, f, cls] of actions) { const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'bouton'; b.textContent = t; b.addEventListener('click', async () => { b.disabled = true; try { await f(); } catch (e) { p.textContent = dire(e); b.disabled = false; } }); a.append(b); } d.append(h, p, a); z.append(d); };
   const agir = (n, args) => async () => { ok(await sb.rpc(n, args)); await suite(); };
   for (const x of reseau.avis || []) bloc('Avertissement', 'L’équipe de King Duck Studios t’a envoyé un avertissement. Motif : ' + x.motif, [['J’ai compris', agir('avis_lu', { p_id: x.id })]]);
-  if (reseau.equipe?.etat === 'active') bloc('Espace staff', reseau.equipe.role + (double ? '' : ' · Active d’abord la double authentification.'), [double ? ['Ouvrir l’espace staff', async () => { location.href = '/studio'; }] : ['Activer', async () => aller('activer')]]);
   if (reseau.equipe?.etat === 'pending') bloc('Rejoindre le staff ?', 'On te propose le rôle ' + reseau.equipe.role + '.', [['Accepter', agir('repondre_invitation', { p_quoi: 'staff', p_oui: true })], ['Refuser', agir('repondre_invitation', { p_quoi: 'staff', p_oui: false }), 'lien']]);
   for (const x of reseau.invitations || []) bloc('Tu es invité à un test', 'L’équipe te propose de tester ' + x.nom + ' avant sa sortie.', [['Accepter', agir('repondre_invitation', { p_quoi: x.jeu, p_oui: true })], ['Refuser', agir('repondre_invitation', { p_quoi: x.jeu, p_oui: false }), 'lien']]);
-  if (!double && reseau.equipe?.etat !== 'active') bloc('Protège ton compte', 'Avec la double authentification, ton mot de passe seul ne suffit plus pour entrer.', [['Activer', async () => aller('activer')]]);
 }
 /* La proposition d'installer : seulement sur PC Windows, et une seule fois. */
 function espace() {
-  $('[data-pseudo]').textContent = pseudo; messages(); const b = $('#launcher-bloc');
+  $('[data-pseudo]').textContent = pseudo; messages(); reglages(); const b = $('#launcher-bloc');
   if (!pret) { b.innerHTML = '<p>Ton compte est prêt. Le launcher KING DUCK arrive le 1er janvier 2027 sur PC Windows, et tu pourras le télécharger ici.</p>'; return; }
   if (!windows) { b.innerHTML = '<p>Ton compte est prêt. KING DUCK s’installe sur un PC Windows : ouvre <strong>kingduckstudios.com/compte</strong> sur ton PC pour le télécharger.</p>'; return; }
   b.innerHTML = '<p>Ton compte est prêt. Il te faut le launcher pour installer nos jeux et y jouer.</p><p><button class="bouton" id="installer-pc">Télécharger KING DUCK</button></p>';
