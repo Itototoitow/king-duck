@@ -1,5 +1,5 @@
 {
- "numero": 3,
+ "numero": 4,
  "launcher": {
   "pret": true
  },
@@ -9,8 +9,8 @@
    "titre": "Hôtel Minuit",
    "auteur": "King Duck Studios",
    "genre": "Horreur",
-   "mode": "Solo",
-   "version": "1.0.4",
+   "mode": "Solo et coop",
+   "version": "1.1.0",
    "sortie": "1er janvier 2027",
    "sortieLe": "2027-01-01T00:00:00+01:00",
    "taille": "Environ 1 Go",
@@ -22,7 +22,7 @@
     "ascenseur"
    ],
    "phrase": "On recrute. Horaires fixes, logé sur place, CDI garanti.",
-   "description": "31 octobre 1974. C’est ta première nuit de gardien à l’Hôtel Minuit. À minuit, l’horloge s’arrête, les portes disparaissent et les meubles te regardent. Retrouve les clés, cache-toi du Concierge et découvre pourquoi il est toujours minuit.",
+   "description": "31 octobre 1974. C’est ta première nuit de gardien à l’Hôtel Minuit. À minuit, l’horloge s’arrête, les portes disparaissent et les meubles te regardent. Retrouve les clés, cache-toi du Concierge et découvre pourquoi il est toujours minuit. Joue seul, ou à deux en ligne : portez-vous secours et affrontez les boss ensemble.",
    "avertissement": "Jeu d’horreur : sursauts, lumières clignotantes et maladie d’un enfant évoquée.",
    "langues": "Français",
    "commandes": "Clavier et souris",
@@ -36,6 +36,13 @@
      "texte": "L’Hôtel Minuit cherche son gardien de nuit. Le jeu sera gratuit et s’installera directement depuis KING DUCK."
     },
     {
+     "type": "Nouveauté",
+     "titre": "La nuit se joue maintenant à deux",
+     "date": "26 déc.",
+     "image": "ascenseur",
+     "texte": "Avec la 1.1.0, un ami peut prendre le même service que toi. L’un crée la partie, l’autre colle son code. Il y a aussi 12 badges à gagner."
+    },
+    {
      "type": "Carnet de développement",
      "titre": "Le Concierge a appris à passer les portes",
      "date": "25 déc.",
@@ -44,14 +51,93 @@
     }
    ],
    "fichier": {
-    "url": "https://github.com/Itototoitow/king-duck/releases/download/v0.9.1/Hotel_Minuit_1.0.4.zip",
-    "sha256": "de4c18e6d320f3361b0907373f4430977cb78f2b89323810dc401f776db6e188",
-    "taille": 1032597630,
-    "tailleInstalle": 1384238087,
+    "url": "https://github.com/Itototoitow/king-duck/releases/download/v0.9.5/Hotel_Minuit_1.1.0.zip",
+    "sha256": "a468fcb83c1a71f3b8078c2638d036ac420bcb4aa94eb750ac81c54fe32c7053",
+    "taille": 1032954867,
+    "tailleInstalle": 1384613231,
     "exe": "Hotel_Minuit.exe"
    },
    "beta": [
     "c8134144e3e51c371765e416d96c29f386d75ee6708b6d4a9eeb032a034e5af2"
+   ],
+   "badges": [
+    {
+     "id": "premiere-nuit",
+     "nom": "Première nuit",
+     "detail": "Il est passé. Tu n’as pas respiré.",
+     "icone": "door"
+    },
+    {
+     "id": "avant-le-bal",
+     "nom": "Avant le bal",
+     "detail": "Le film de 1959, jusqu’au bout.",
+     "icone": "screen",
+     "secret": true
+    },
+    {
+     "id": "la-boite",
+     "nom": "Taille huit ans",
+     "detail": "Il connaît déjà la réponse.",
+     "icone": "boxes",
+     "secret": true
+    },
+    {
+     "id": "premier-boss",
+     "nom": "Bas les pattes",
+     "detail": "Une statue, une main en moins.",
+     "icone": "shield"
+    },
+    {
+     "id": "tapis-cloue",
+     "nom": "Bien cloué",
+     "detail": "Plus une bosse.",
+     "icone": "flag"
+    },
+    {
+     "id": "lustre-eteint",
+     "nom": "Extinction des feux",
+     "detail": "La salle de bal est à toi.",
+     "icone": "lamp"
+    },
+    {
+     "id": "six-heures",
+     "nom": "Six heures",
+     "detail": "La nuit a perdu.",
+     "icone": "sun",
+     "secret": true
+    },
+    {
+     "id": "colette",
+     "nom": "Colette est rentrée",
+     "detail": "Quelqu’un l’attendait.",
+     "icone": "heart",
+     "secret": true
+    },
+    {
+     "id": "registre-complet",
+     "nom": "Registre complet",
+     "detail": "Neuf noms rayés.",
+     "icone": "books"
+    },
+    {
+     "id": "fin",
+     "nom": "Minuit et une minute",
+     "detail": "L’horloge est repartie.",
+     "icone": "clock",
+     "secret": true
+    },
+    {
+     "id": "sans-mourir",
+     "nom": "Employé modèle",
+     "detail": "Une nuit entière, aucune mort.",
+     "icone": "award"
+    },
+    {
+     "id": "cauchemar",
+     "nom": "Cauchemar terminé",
+     "detail": "Sans jamais baisser la difficulté.",
+     "icone": "moon"
+    }
    ]
   }
  ]
