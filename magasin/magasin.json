@@ -1,0 +1,91 @@
+{
+ "magasin": "microsoft",
+ "jeux": {
+  "minuit": {
+   "exe": "jeu/Hotel_Minuit.exe",
+   "version": "0.0.0",
+   "fiche": {
+    "mode": "Solo et coop",
+    "badges": [
+     {
+      "id": "premiere-nuit",
+      "nom": "Première nuit",
+      "detail": "Il est passé. Tu n’as pas respiré.",
+      "icone": "door"
+     },
+     {
+      "id": "avant-le-bal",
+      "nom": "Avant le bal",
+      "detail": "Le film de 1959, jusqu’au bout.",
+      "icone": "screen",
+      "secret": true
+     },
+     {
+      "id": "la-boite",
+      "nom": "Taille huit ans",
+      "detail": "Il connaît déjà la réponse.",
+      "icone": "boxes",
+      "secret": true
+     },
+     {
+      "id": "premier-boss",
+      "nom": "Bas les pattes",
+      "detail": "Une statue, une main en moins.",
+      "icone": "shield"
+     },
+     {
+      "id": "tapis-cloue",
+      "nom": "Bien cloué",
+      "detail": "Plus une bosse.",
+      "icone": "flag"
+     },
+     {
+      "id": "lustre-eteint",
+      "nom": "Extinction des feux",
+      "detail": "La salle de bal est à toi.",
+      "icone": "lamp"
+     },
+     {
+      "id": "six-heures",
+      "nom": "Six heures",
+      "detail": "La nuit a perdu.",
+      "icone": "sun",
+      "secret": true
+     },
+     {
+      "id": "colette",
+      "nom": "Colette est rentrée",
+      "detail": "Quelqu’un l’attendait.",
+      "icone": "heart",
+      "secret": true
+     },
+     {
+      "id": "registre-complet",
+      "nom": "Registre complet",
+      "detail": "Neuf noms rayés.",
+      "icone": "books"
+     },
+     {
+      "id": "fin",
+      "nom": "Minuit et une minute",
+      "detail": "L’horloge est repartie.",
+      "icone": "clock",
+      "secret": true
+     },
+     {
+      "id": "sans-mourir",
+      "nom": "Employé modèle",
+      "detail": "Une nuit entière, aucune mort.",
+      "icone": "award"
+     },
+     {
+      "id": "cauchemar",
+      "nom": "Cauchemar terminé",
+      "detail": "Sans jamais baisser la difficulté.",
+      "icone": "moon"
+     }
+    ]
+   }
+  }
+ }
+}

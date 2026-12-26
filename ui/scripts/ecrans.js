@@ -74,7 +74,7 @@ function filtered() {
   return list;
 }
 function empty(text, sub = '', reset = true) {
-  return `<div class="empty">${duck('', true)}<h2>${text}</h2><p>${sub}</p>${reset ? btn('effacer', 'Tout afficher', 'secondary') : `<a class="primary" href="${href('boutique')}">Voir les jeux</a>`}</div>`;
+  return `<div class="empty">${duck('', true)}<h2>${text}</h2><p>${sub}</p>${reset ? btn('effacer', 'Tout afficher', 'secondary') : `<a class="primary" href="${href(E.K.magasin ? 'accueil' : 'boutique')}">Voir les jeux</a>`}</div>`;
 }
 function results() {
   const filtering =

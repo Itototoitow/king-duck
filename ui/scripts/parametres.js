@@ -70,11 +70,11 @@ const switches = {
         'Page affichée après la connexion.',
         selector(
           'demarrage',
-          { accueil: 'Accueil', bibliotheque: 'Bibliothèque', boutique: 'Boutique', amis: 'Amis' },
+          { accueil: 'Accueil', bibliotheque: 'Bibliothèque', ...(E.K.magasin ? {} : { boutique: 'Boutique' }), amis: 'Amis' },
           'Page de démarrage'
         )
       ) +
-        (E.K.web ? '' : toggleKD('windows', 'Lancer avec Windows', 'Ouvrir KING DUCK au démarrage du PC.') +
+        (E.K.web || E.K.magasin ? '' : toggleKD('windows', 'Lancer avec Windows', 'Ouvrir KING DUCK au démarrage du PC.') +
         toggleKD('reduire', 'Réduire à la fermeture', 'Garder KING DUCK près de l’horloge. Il se réduit aussi quand un jeu démarre.'))
     ) +
     category(
@@ -225,7 +225,7 @@ const switches = {
       toggleKD('demandes', 'Demandes d’amis', 'Quand un membre t’ajoute.') +
         toggleKD('actu', 'Actualités des jeux', 'Annonces et notes de mise à jour.') +
         toggleKD('badge', 'Badges gagnés', 'Afficher le badge à la fin de la partie.') +
-        toggleKD('installation', 'Installations terminées', 'Quand un jeu est prêt à être lancé.')
+        (E.K.magasin ? '' : toggleKD('installation', 'Installations terminées', 'Quand un jeu est prêt à être lancé.'))
     ) +
     category(
       'Pendant une partie',
@@ -284,12 +284,12 @@ const switches = {
         toggleKD('silenceJeu', 'Ne pas déranger en jeu', 'Ce réglage est partagé avec Notifications.')
     ),
   apropos: () =>
-    `<div class="about-brand"><img src="${root}identite/svg/logo-ligne-mono-blanc.svg" alt="KING DUCK"><span>King Duck Studios · ${E.K.web ? 'Version web' : 'Launcher PC'}</span></div>` +
+    `<div class="about-brand"><img src="${root}identite/svg/logo-ligne-mono-blanc.svg" alt="KING DUCK"><span>King Duck Studios · ${E.K.web ? 'Version web' : E.K.magasin ? 'Version Microsoft Store' : 'Launcher PC'}</span></div>` +
     category(
       '',
       (E.K.web
         ? prefRow('KING DUCK sur le web', 'Développé par ITOW', '<a class="kd-sub" href="/">Voir la page de présentation</a>')
-        : prefRow('Version ' + E.systeme.version, 'Développé par ITOW', actionKD('version', icon('refresh', 17) + ' Vérifier les mises à jour'))) +
+        : E.K.magasin ? prefRow('Version ' + E.systeme.version, 'Développé par ITOW. Les mises à jour arrivent par le Microsoft Store.', '') : prefRow('Version ' + E.systeme.version, 'Développé par ITOW', actionKD('version', icon('refresh', 17) + ' Vérifier les mises à jour'))) +
         prefRow('Licences', 'Polices et crédits du launcher.', arrowKD('licences', 'Consulter')) +
         prefRow(
           'Charte KING DUCK',

@@ -6,17 +6,24 @@ const { app, shell } = require('electron');
 const { pipeline } = require('stream/promises');
 const { Transform } = require('stream');
 const yauzl = require('yauzl');
-const { lire, ecrire, ErreurKD, conf } = require('./commun');
+const { lire, ecrire, ErreurKD, conf, magasin } = require('./commun');
 const MARQUE = '.king-duck.json';
 const embarque = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'catalogue.json'), 'utf8'));
 const horsWindows = process.platform !== 'win32';
 
 class Jeux {
   constructor(prevenir) {
-    this.prevenir = prevenir; this.fiches = lire('jeux.json', {}); this.travaux = {}; this.enJeu = {}; this.erreurs = {}; this.reglages = {}; this.beta = lire('beta.json', []); this.acces = { tests: [], interdits: [] };
+    this.prevenir = prevenir; this.fiches = magasin ? Object.fromEntries(Object.entries(magasin.jeux).map(([id, j]) => [id, { dossier: path.dirname(path.resolve(magasin.racine, j.exe)), exe: path.basename(j.exe.replace(/\\/g, '/')), version: j.version }])) : lire('jeux.json', {}); this.travaux = {}; this.enJeu = {}; this.erreurs = {}; this.reglages = {}; this.beta = lire('beta.json', []); this.acces = { tests: [], interdits: [] };
     const cache = lire('catalogue.json', null);
-    this.catalogue = this.valider(cache) && cache.numero >= embarque.numero ? cache : embarque;
+    this.catalogue = this.adapter(this.valider(cache) && cache.numero >= embarque.numero ? cache : embarque) || this.adapter(embarque);
   }
+  // Dans la version Microsoft, on ne montre que les jeux du paquet, sans adresse de téléchargement ni code bêta.
+  adapter(c) {
+    if (!magasin) return c;
+    const l = c.jeux.filter((j) => magasin.jeux[j.id]).map(({ fichier: _f, beta: _b, sortieLe: _s, ...j }) => ({ ...j, ...magasin.jeux[j.id].fiche, id: j.id, version: magasin.jeux[j.id].version })), n = { ...c, jeux: l };
+    return this.valider(n) ? n : null;
+  }
+  parLeStore() { if (magasin) throw new ErreurKD('magasin', 'Ici, c’est le Microsoft Store qui installe et met à jour le jeu.'); }
   valider(c) {
     return !!c && Number.isInteger(c.numero) && Array.isArray(c.jeux) && c.jeux.length > 0 && c.jeux.every((j) => /^[a-z0-9-]{2,40}$/.test(j.id) && typeof j.titre === 'string' && typeof j.version === 'string' && (j.badges === undefined || (Array.isArray(j.badges) && j.badges.length <= 100 && j.badges.every((b) => /^[a-z0-9-]{2,40}$/.test(b?.id) && typeof b.nom === 'string' && typeof b.detail === 'string'))) && (j.beta === undefined || (Array.isArray(j.beta) && j.beta.every((x) => /^[a-f0-9]{64}$/.test(x))))
       && (!j.fichier || (this.adresseSure(j.fichier.url) && /^[a-f0-9]{64}$/.test(j.fichier.sha256) && j.fichier.taille > 0 && typeof j.fichier.exe === 'string' && !path.isAbsolute(j.fichier.exe) && !j.fichier.exe.split(/[\\/]/).includes('..'))));
@@ -44,13 +51,15 @@ class Jeux {
     if (!r.ok) return false;
     const c = await r.json();
     if (!this.valider(c) || c.numero < this.catalogue.numero) return false;
-    this.catalogue = c; ecrire('catalogue.json', c); this.prevenir('catalogue', c); this.diffuser(); return true;
+    const n = this.adapter(c); if (!n) return false;
+    this.catalogue = n; ecrire('catalogue.json', c); this.prevenir('catalogue', n); this.diffuser(); return true;
   }
   sorti(j) { return !!j.fichier && (!j.sortieLe || Date.now() >= Date.parse(j.sortieLe) || this.acces.tests.includes(j.id) || (j.beta || []).some((h) => this.beta.includes(h))); }
   // Accès donnés ou retirés par le staff, reçus avec le compte.
   droits(r) { const a = { tests: r?.tests || [], interdits: r?.interdits || [] }; if (JSON.stringify(a) !== JSON.stringify(this.acces)) { this.acces = a; this.diffuser(); } }
   // Code bêta : le catalogue public ne contient que son empreinte.
   async debloquer(code) {
+    this.parLeStore();
     const h = crypto.createHash('sha256').update('king-duck:' + code.toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex'), trouve = () => this.catalogue.jeux.filter((j) => (j.beta || []).includes(h));
     if (!trouve().length) await this.actualiser().catch(() => {}); const l = trouve();
     if (!l.length) throw new ErreurKD('code_beta', 'Ce code n’est pas valable. Vérifie-le avec la personne qui te l’a donné.');
@@ -82,6 +91,7 @@ class Jeux {
     const s = await fsp.statfs(d); return { dossier, libre: s.bavail * s.bsize, total: s.blocks * s.bsize };
   }
   async installer(id) {
+    this.parLeStore();
     const j = this.jeu(id); if (this.travaux[id]) return this.reprendre(id);
     if (this.enJeu[id]) throw new ErreurKD('en_jeu', 'Ferme le jeu avant de continuer.');
     if (!this.sorti(j)) throw new ErreurKD('pas_sorti', 'Ce jeu n’est pas encore sorti.');
@@ -182,7 +192,7 @@ class Jeux {
   }
   async lancer(id) {
     const j = this.jeu(id), f = this.fiches[id]; if (this.enJeu[id]) return; if (this.acces.interdits.includes(id)) throw new ErreurKD('interdit', 'Ton accès à ce jeu est suspendu par l’équipe de King Duck Studios.'); if (!f) throw new ErreurKD('non_installe', 'Installe d’abord le jeu.');
-    const exe = this.exe(id); if (!fs.existsSync(exe)) { this.erreurs[id] = 'fichier_manquant'; this.diffuser(); throw new ErreurKD('fichier_manquant', 'Un fichier du jeu manque. Répare-le pour continuer.'); }
+    const exe = this.exe(id); if (!fs.existsSync(exe)) { this.erreurs[id] = 'fichier_manquant'; this.diffuser(); throw new ErreurKD(magasin ? 'magasin' : 'fichier_manquant', magasin ? 'Un fichier du jeu manque. Réinstalle Hôtel Minuit depuis le Microsoft Store.' : 'Un fichier du jeu manque. Répare-le pour continuer.'); }
     const debut = Date.now(), e = (this.enJeu[id] = { pret: false, debut });
     this.diffuser();
     const badges = this.fichierBadges(id); fs.mkdirSync(path.dirname(badges), { recursive: true });
@@ -190,7 +200,7 @@ class Jeux {
     fs.watchFile(badges, { interval: 2500 }, () => this.releverBadges(id));
     const fin = (code, err) => {
       if (this.enJeu[id] !== e) return; delete this.enJeu[id]; fs.unwatchFile(badges); const s = Math.round((Date.now() - debut) / 1000);
-      if (err || (code && s < 8)) { this.erreurs[id] = 'lancement'; this.diffuser(); this.prevenir('erreur', { id, titre: j.titre, texte: 'Le jeu n’a pas démarré. Répare-le, puis réessaie.' }); return; }
+      if (err || (code && s < 8)) { this.erreurs[id] = 'lancement'; this.diffuser(); this.prevenir('erreur', { id, titre: j.titre, texte: magasin ? 'Le jeu n’a pas démarré. Réessaie. Si ça continue, réinstalle-le depuis le Microsoft Store.' : 'Le jeu n’a pas démarré. Répare-le, puis réessaie.' }); return; }
       const parties = lire('parties.json', {}), avant = parties[id]; parties[id] = { secondes: (avant?.secondes || 0) + s, derniere: new Date().toISOString() }; ecrire('parties.json', parties);
       this.releverBadges(id); this.diffuser(); this.prevenir('partie-finie', { id, titre: j.titre, secondes: s, premiere: !avant });
     };
@@ -198,8 +208,9 @@ class Jeux {
     setTimeout(() => { if (this.enJeu[id] === e) { e.pret = true; delete this.erreurs[id]; this.diffuser(); this.prevenir('partie-lancee', { id }); } }, 1800);
   }
   quitter(id) { this.enJeu[id]?.proc?.kill(); }
-  async reparer(id) { if (this.erreurs[id] === 'lancement' && fs.existsSync(this.exe(id) || '')) { delete this.erreurs[id]; } return this.installer(id); }
+  async reparer(id) { if (magasin) { if (!fs.existsSync(this.exe(id) || '')) throw new ErreurKD('magasin', 'Un fichier du jeu manque. Réinstalle Hôtel Minuit depuis le Microsoft Store.'); delete this.erreurs[id]; this.diffuser(); return this.lancer(id); } if (this.erreurs[id] === 'lancement' && fs.existsSync(this.exe(id) || '')) { delete this.erreurs[id]; } return this.installer(id); }
   async desinstaller(id) {
+    this.parLeStore();
     const f = this.fiches[id]; if (!f) return; if (this.enJeu[id] || this.travaux[id]) throw new ErreurKD('en_jeu', 'Ferme le jeu avant de le désinstaller.');
     // On n'efface qu'un dossier créé par KING DUCK pour ce jeu.
     let m = null; try { m = JSON.parse(fs.readFileSync(path.join(f.dossier, MARQUE), 'utf8')); } catch {}
@@ -209,7 +220,7 @@ class Jeux {
     this.diffuser();
   }
   raccourci(id) {
-    const j = this.jeu(id); if (horsWindows) return false;
+    const j = this.jeu(id); if (horsWindows || magasin) return false;
     return shell.writeShortcutLink(path.join(app.getPath('desktop'), j.titre + '.lnk'), 'create', { target: process.execPath, args: '--jouer=' + id, description: j.titre + ' · KING DUCK', icon: this.exe(id), iconIndex: 0 });
   }
   ouvrirDossier(id) { const f = this.fiches[id]; if (f) shell.openPath(f.dossier); }

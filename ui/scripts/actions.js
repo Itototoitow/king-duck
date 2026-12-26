@@ -29,7 +29,7 @@ function gameMenu(g, ev, trigger) {
     ['raccourci', 'external', 'Créer un raccourci'],
     ['dossier', 'folder', 'Ouvrir le dossier'],
     ['supprimer', 'trash', 'Désinstaller'],
-  ];
+  ].slice(0, E.K.magasin ? 4 : 7);
   openDialog(
     g.titre,
     `<div class="menu">${list
@@ -123,7 +123,7 @@ async function run(g) {
   } else if (st === 'cours') {
     openDialog('Partie en cours', `<p>${g.titre} est ouvert. Si tu le fermes d’ici, la progression depuis la dernière sauvegarde automatique est perdue.</p><div class="form-actions">${btn('fermer', 'Continuer à jouer', 'secondary') + btn('terminer', 'Fermer le jeu', 'primary', gid(g))}</div>`);
   } else if (st === 'erreur') {
-    openDialog('Le jeu a besoin d’être réparé', duck('error-duck', true) + `<p>Le roi est vexé. Un fichier manque ou le jeu n’a pas démarré. La réparation retélécharge le jeu et garde tes sauvegardes.</p><div class="form-actions">${btn('fermer', 'Annuler', 'secondary') + btn('reessayer', 'Réparer', 'primary', gid(g))}</div>`);
+    openDialog('Le jeu a besoin d’être réparé', duck('error-duck', true) + `<p>Le roi est vexé. Un fichier manque ou le jeu n’a pas démarré. ${E.K.magasin ? 'Réessaie. Si ça continue, réinstalle-le depuis le Microsoft Store.' : 'La réparation retélécharge le jeu et garde tes sauvegardes.'}</p><div class="form-actions">${btn('fermer', 'Annuler', 'secondary') + btn('reessayer', E.K.magasin ? 'Réessayer' : 'Réparer', 'primary', gid(g))}</div>`);
   }
 }
 function showGallery(g, n) {

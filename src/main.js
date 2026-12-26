@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 app.commandLine.appendSwitch('disable-component-update');
 protocol.registerSchemesAsPrivileged([{ scheme: 'kd', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 if (!app.isPackaged && process.env.KD_DONNEES) app.setPath('userData', process.env.KD_DONNEES);
-const { lire, ecrire, ErreurKD, conf } = require('./commun');
+const { lire, ecrire, ErreurKD, conf, magasin } = require('./commun');
 const { Jeux } = require('./jeux'), { Compte } = require('./compte');
 const UI = path.join(__dirname, '..', 'ui'), SITE = 'kd://app/';
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', ttf: 'font/ttf', ico: 'image/x-icon', mp4: 'video/mp4', txt: 'text/plain; charset=utf-8' };
@@ -30,7 +30,7 @@ function evenement(t, v) {
 function montrer() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function appliquer() {
   jeux.reglages = { dossier: reglages.dossier, raccourci: !!reglages.raccourci };
-  if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!reglages.windows, args: ['--discret'] });
+  if (process.platform === 'win32' && app.isPackaged && !magasin) app.setLoginItemSettings({ openAtLogin: !!reglages.windows, args: ['--discret'] });
 }
 const garde = (v, t, max = 300) => { if (typeof v !== t || (t === 'string' && v.length > max)) throw new ErreurKD('inconnu', 'Valeur refusée.'); return v; };
 const s = (v, m) => garde(v, 'string', m), b = (v) => garde(v, 'boolean'), uuid = (v) => { if (!/^[0-9a-f-]{36}$/.test(v)) throw new ErreurKD('inconnu', 'Membre inconnu.'); return v; };
@@ -39,7 +39,7 @@ const actions = {
   'jeu.installer': (id) => jeux.installer(s(id)), 'jeu.reparer': (id) => jeux.reparer(s(id)), 'jeu.pause': (id) => jeux.pause(s(id)), 'jeu.reprendre': (id) => jeux.reprendre(s(id)), 'jeu.annuler': (id) => jeux.annuler(s(id)),
   'jeu.lancer': (id) => jeux.lancer(s(id)), 'jeu.quitter': (id) => jeux.quitter(s(id)), 'jeu.desinstaller': (id) => jeux.desinstaller(s(id)), 'jeu.dossier': (id) => jeux.ouvrirDossier(s(id)), 'jeu.raccourci': (id) => jeux.raccourci(s(id)),
   'jeux.debloquer': (c) => jeux.debloquer(s(c, 40)), 'jeux.stockage': () => jeux.stockage(), 'jeux.actualiser': () => jeux.actualiser(),
-  'jeux.choisirDossier': async () => { const r = await dialog.showOpenDialog(win, { title: 'Dossier des jeux', defaultPath: jeux.dossierParDefaut(), properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; reglages.dossier = path.basename(r.filePaths[0]).toUpperCase() === 'KING DUCK' ? r.filePaths[0] : path.join(r.filePaths[0], 'KING DUCK'); ecrire('reglages.json', reglages); appliquer(); return jeux.stockage(); },
+  'jeux.choisirDossier': async () => { jeux.parLeStore(); const r = await dialog.showOpenDialog(win, { title: 'Dossier des jeux', defaultPath: jeux.dossierParDefaut(), properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; reglages.dossier = path.basename(r.filePaths[0]).toUpperCase() === 'KING DUCK' ? r.filePaths[0] : path.join(r.filePaths[0], 'KING DUCK'); ecrire('reglages.json', reglages); appliquer(); return jeux.stockage(); },
   reglages: (p) => { garde(p, 'object'); for (const k of ['windows', 'reduire', 'raccourci', 'verifier', 'demandes', 'actu', 'badge', 'installation', 'silenceJeu', 'muet']) if (typeof p[k] === 'boolean') reglages[k] = p[k]; ecrire('reglages.json', reglages); appliquer(); },
   bibliotheque: (p) => { const t = JSON.stringify(garde(p, 'object')); if (t.length < 200000) ecrire('bibliotheque.json', JSON.parse(t)); },
   'compte.connexion': (e, m) => compte.connexion(s(e), s(m)), 'compte.inscription': (e, m, p) => compte.inscription(s(e), s(m), s(p, 20)), 'compte.pseudoLibre': (p) => compte.pseudoLibre(s(p, 20)), 'compte.verifier': (e, c, t) => compte.verifier(s(e), s(c, 12), s(t, 12)), 'compte.renvoyer': (e, t) => compte.renvoyer(s(e), s(t, 12)),
@@ -54,13 +54,14 @@ const actions = {
   'maj.verifier': () => verifierMaj(), 'maj.installer': () => { if (maj.etat === 'prete') { quitte = true; require('electron-updater').autoUpdater.quitAndInstall(); } },
 };
 async function verifierMaj() {
+  if (magasin) return { etat: 'magasin', version: app.getVersion() };
   if (!app.isPackaged) return { etat: 'dev', version: app.getVersion() };
   try { const { autoUpdater } = require('electron-updater'); autoUpdater.autoDownload = true; autoUpdater.logger = null;
     if (!verifierMaj.pret) { verifierMaj.pret = true; autoUpdater.on('update-downloaded', (i) => { maj = { etat: 'prete', version: i.version }; envoyer('maj', maj); }); autoUpdater.on('error', () => {}); }
     const r = await autoUpdater.checkForUpdates(); const v = r?.updateInfo?.version; return v && v !== app.getVersion() ? (maj.etat === 'prete' ? maj : { etat: 'telecharge', version: v }) : { etat: 'ajour', version: app.getVersion() };
   } catch { return { etat: 'erreur', version: app.getVersion() }; }
 }
-function instantane() { return { version: app.getVersion(), catalogue: jeux.catalogue, ...jeux.instantane(), reseau: compte.reseau, horsligne: compte.horsligne, comptes: compte.actif, obligatoire: compte.actif && !conf.sansCompte, fournisseurs: compte.externes, bibliotheque: lire('bibliotheque.json', {}), dossier: jeux.dossierParDefaut(), maj, systeme: process.platform }; }
+function instantane() { return { version: app.getVersion(), catalogue: jeux.catalogue, ...jeux.instantane(), reseau: compte.reseau, horsligne: compte.horsligne, comptes: compte.actif, obligatoire: compte.actif && !conf.sansCompte, fournisseurs: compte.externes, bibliotheque: lire('bibliotheque.json', {}), dossier: jeux.dossierParDefaut(), magasin: magasin?.nom || null, maj, systeme: process.platform }; }
 const cheznous = (e) => e.senderFrame && e.senderFrame.url.startsWith(SITE);
 ipcMain.on('kd:instantane', (e) => { e.returnValue = cheznous(e) ? instantane() : null; });
 ipcMain.handle('kd:appel', async (e, m, args) => {
@@ -88,8 +89,8 @@ const lancerDepuis = (argv) => {
 };
 if (!app.requestSingleInstanceLock()) app.quit(); else {
   app.on('second-instance', (_e, argv) => { if (!lancerDepuis(argv)) montrer(); });
-  app.setAppUserModelId('com.kingduck.launcher');
-  if (process.platform === 'win32' && app.isPackaged) app.setAsDefaultProtocolClient('kingduck', process.execPath, ['--']);
+  if (!magasin) app.setAppUserModelId('com.kingduck.launcher'); // le paquet du Store a déjà sa propre identité
+  if (process.platform === 'win32' && app.isPackaged && !magasin) app.setAsDefaultProtocolClient('kingduck', process.execPath, ['--']);
   app.whenReady().then(async () => {
     protocol.handle('kd', async (q) => {
       const u = new URL(q.url), f = path.normalize(path.join(UI, decodeURIComponent(u.pathname))); if (u.hostname !== 'app' || !f.startsWith(UI + path.sep)) return new Response('', { status: 404 });
@@ -104,7 +105,8 @@ if (!app.requestSingleInstanceLock()) app.quit(); else {
     reglages = lire('reglages.json', {}); jeux = new Jeux(evenement);
     compte = new Compte(evenement, () => Object.keys(jeux.enJeu)[0] || null); jeux.droits(compte.reseau); appliquer();
     const debut = compte.demarrer().catch(() => {}); await Promise.race([debut, new Promise((ok) => setTimeout(ok, 2500))]);
-    try { tray = new Tray(path.join(UI, process.platform === 'win32' ? 'identite/KING_DUCK.ico' : 'identite/png/tete-32.png')); tray.setToolTip('KING DUCK'); tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Ouvrir KING DUCK', click: montrer }, { type: 'separator' }, { label: 'Quitter', click: () => { quitte = true; app.quit(); } }])); tray.on('click', montrer); } catch { tray = null; }
+    // Version Microsoft : fermer la fenêtre ferme vraiment l'app, sinon le Store ne pourrait pas la mettre à jour.
+    if (!magasin) try { tray = new Tray(path.join(UI, process.platform === 'win32' ? 'identite/KING_DUCK.ico' : 'identite/png/tete-32.png')); tray.setToolTip('KING DUCK'); tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Ouvrir KING DUCK', click: montrer }, { type: 'separator' }, { label: 'Quitter', click: () => { quitte = true; app.quit(); } }])); tray.on('click', montrer); } catch { tray = null; }
     creer(process.argv.includes('--discret')); lancerDepuis(process.argv);
     const veille = () => { compte.synchroniser().catch(() => {}); }; setInterval(veille, 60000); setInterval(() => { if (compte.horsligne) veille(); }, 15000);
     const cat = () => { if (reglages.verifier !== false) jeux.actualiser().catch(() => {}); }; cat(); setInterval(cat, 10 * 60000); setInterval(() => jeux.diffuser(), 60000); verifierMaj(); setInterval(verifierMaj, 4 * 3600000);

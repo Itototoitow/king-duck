@@ -46,6 +46,38 @@ jobs:
           path: |
             dist/KING_DUCK_Installation.exe
             dist/latest.yml
+      # Version Microsoft Store : le même launcher, sans installeur, prêt à recevoir le jeu dans « jeu ».
+      - name: Préparer la version Microsoft
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory microsoft/KING_DUCK | Out-Null
+          Copy-Item dist/win-unpacked/* microsoft/KING_DUCK -Recurse
+          Rename-Item 'microsoft/KING_DUCK/KING DUCK.exe' KING_DUCK.exe
+          Remove-Item microsoft/KING_DUCK/resources/app-update.yml, microsoft/KING_DUCK/resources/elevate.exe -ErrorAction SilentlyContinue
+          Copy-Item magasin/magasin.json microsoft/KING_DUCK
+          Copy-Item magasin/Assembler.ps1, ui/identite/KING_DUCK.ico microsoft
+      - name: Essai de la version Microsoft avec un faux jeu
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory faux/data | Out-Null; 'x' | Set-Content faux/data/jeu.pck
+          Add-Type -OutputType WindowsApplication -OutputAssembly "$PWD/faux/Hotel_Minuit.exe" -TypeDefinition 'using System; using System.IO; class J { static void Main() { File.WriteAllText(Environment.GetEnvironmentVariable("KING_DUCK_BADGES"), "{\"version\":1,\"badges\":[\"premiere-nuit\"]}"); System.Threading.Thread.Sleep(15000); } }'
+          & ./microsoft/Assembler.ps1 -Jeu "$PWD/faux" -Version 1.1.0 -Sortie "$PWD/essai ms"
+          Start-Process "$PWD/essai ms/KING_DUCK.exe"; Start-Sleep 20
+          $f = Get-Process KING_DUCK | Where-Object MainWindowTitle; if (-not $f) { throw 'La version Microsoft ne démarre pas' }; Write-Output "Fenêtre : $($f.MainWindowTitle)"
+          if (Test-Path 'HKCU:/Software/Classes/kingduck') { throw 'La version Microsoft a touché au registre' }
+          Start-Process "$PWD/essai ms/KING_DUCK.exe" -ArgumentList '--jouer=minuit'; Start-Sleep 8
+          if (-not (Get-Process Hotel_Minuit -ErrorAction SilentlyContinue)) { throw 'Le jeu du paquet ne se lance pas' }; Write-Output 'Le jeu du paquet se lance'
+          Start-Sleep 14; $d = "$env:APPDATA/KING DUCK Microsoft"
+          if ((Get-Content "$d/badges_vus.json" -Raw) -notmatch 'premiere-nuit') { throw 'Badge non relevé' }; Write-Output 'Badge relevé'
+          if ((Get-Content "$d/parties.json" -Raw) -notmatch 'secondes') { throw 'Temps de jeu non compté' }
+          (Get-Process KING_DUCK | Where-Object MainWindowTitle).CloseMainWindow() | Out-Null; Start-Sleep 6
+          if (Get-Process KING_DUCK -ErrorAction SilentlyContinue) { throw 'La version Microsoft reste ouverte après la fermeture' }; Write-Output 'Fermeture complète'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KING_DUCK_pour_Microsoft
+          path: microsoft
   # Mise en ligne : seulement si la case « publier » est cochée, et seulement après l'essai Windows réussi.
   publier:
     needs: windows

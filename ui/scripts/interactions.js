@@ -103,7 +103,7 @@ function lookup(val) {
     ['bibliotheque', 'Bibliothèque', 'books'],
     ['boutique', 'Boutique', 'bag'],
     ['amis', 'Amis', 'people'],
-  ].filter((v) => normalize(v[1]).includes(text));
+  ].filter((v) => normalize(v[1]).includes(text) && (v[0] !== 'boutique' || !E.K.magasin));
   const row = (url, img, title, extra) =>
     `<a class="lookup-row menu-item" href="${url}">${img}<span>${title}</span><small>${extra}</small>${icon('next', 16)}</a>`;
   const markup = [
